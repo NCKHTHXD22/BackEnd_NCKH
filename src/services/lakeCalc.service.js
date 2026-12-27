@@ -10,8 +10,8 @@
 import ZVCurve from '../core/entities/ZVCurve.js';
 import LakeSpec from '../core/entities/LakeSpec.js';
 import { interpVolume, levelFromVolume, simulateReservoir } from './reservoirSim.js';
-import { evaluate1865 } from './lienHo1865.js';
-import { FLOW_RULES } from '../api/config/qd1865.js';
+import { evaluateRegulation } from './lienHo.js';
+import { FLOW_RULES } from '../api/config/qd2138.js';
 import { controlStationStatus } from './pcttHydro.service.js';
 
 class LakeCalcService {
@@ -119,9 +119,8 @@ class LakeCalcService {
     }
 
     async _controlStations(lakeId) {
-        const group = FLOW_RULES[lakeId]?.stations;
-        if (!group) return null;
-        try { return await controlStationStatus(group); } catch { return null; }
+        if (!FLOW_RULES[lakeId]) return null;
+        try { return await controlStationStatus(lakeId); } catch { return null; }
     }
 
     _levelFromVolume(pts, volume) {
@@ -131,7 +130,7 @@ class LakeCalcService {
     // ── 6. Khuyến nghị vận hành ───────────────────────────────────────────────
     async operationRecommendation(lakeId, htl, q_in, q_out, forecast_peak) {
         const spec = await this.getSpec(lakeId);
-        // Hồ chưa có bảng Z-V (QĐ 1865 Phụ lục II chỉ có 5 hồ): vẫn khuyến nghị theo mực nước MNGC/MNDBT/MNC,
+        // Hồ chưa có bảng Z-V (Phụ lục II chỉ có 5 hồ): vẫn khuyến nghị theo mực nước MNGC/MNDBT/MNC,
         // bỏ các nhánh theo % dung tích – trước đây ném lỗi nên các hồ này không bao giờ được cảnh báo
         let curve = null;
         try { curve = await this.getZVCurve(lakeId); } catch { /* không có bảng Z-V */ }
@@ -158,8 +157,8 @@ class LakeCalcService {
             detail  = `HTL=${htl.toFixed(2)}m ≥ MNGC=${spec.MNGC}m. Mở toàn bộ cửa xả, Q_xả ≥ ${q_rec.toFixed(0)} m³/s.`;
             actions = [
                 'Mở toàn bộ cửa tràn ngay lập tức',
-                'Báo ngay Ban chỉ huy PCTT tỉnh',
-                'Phát lệnh cảnh báo hạ du trước ít nhất 30 phút',
+                'Báo ngay Chủ tịch UBND TP, Trưởng ban Chỉ huy PTDS TP, Bộ Công Thương (QĐ 2138, Đ13)',
+                'Cảnh báo hạ du trước khi xả; thông báo PTDS cấp xã vùng ảnh hưởng (Đ31)',
                 'Theo dõi mực nước mỗi 15 phút',
             ];
         } else if (htl >= spec.MNDBT) {
@@ -169,7 +168,7 @@ class LakeCalcService {
             detail  = `HTL=${htl.toFixed(2)}m ≥ MNDBT=${spec.MNDBT}m. Tăng Q_xả lên ~${q_rec.toFixed(0)} m³/s. Dự báo đỉnh: ${q_peak.toFixed(0)} m³/s.`;
             actions = [
                 'Mở thêm cửa tràn từng bậc (không đột ngột)',
-                'Báo trước hạ du ít nhất 2 giờ',
+                'Lệnh xả lũ ban hành trước ít nhất 04 giờ, trừ khẩn cấp (QĐ 2138, Đ31)',
                 'Theo dõi dự báo LSTM mỗi 1 giờ',
             ];
         } else if (fill != null && fill >= 0.85) {
@@ -215,9 +214,9 @@ class LakeCalcService {
             q_in,
             q_out,
             fill_pct: fill == null ? null : Math.round(fill * 1000) / 10,   // null: hồ chưa có bảng Z-V
-            // Chế độ vận hành theo Quy trình liên hồ QĐ 1865/QĐ-TTg (Bảng 1, 2; ngưỡng lưu lượng; mùa cạn Phụ lục III),
-            // kèm mực nước trạm quyết định (Hội Khách, Ái Nghĩa / Nông Sơn, Câu Lâu) nếu có số liệu trong 3 giờ gần nhất
-            regulation: evaluate1865({ lakeId, date: new Date(), htl, qIn: q_in, stations: await this._controlStations(lakeId) }),
+            // Chế độ vận hành theo Quy trình liên hồ QĐ 2138/QĐ-TTg (Bảng 1–3; ngưỡng lưu lượng; mùa cạn Phụ lục III),
+            // kèm mực nước trạm Bảng 3 (Thành Mỹ, Hội Khách, Ái Nghĩa / Nông Sơn, Câu Lâu) nếu có số liệu trong 3 giờ gần nhất
+            regulation: evaluateRegulation({ lakeId, date: new Date(), htl, qIn: q_in, stations: await this._controlStations(lakeId) }),
         };
     }
 }

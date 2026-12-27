@@ -1416,7 +1416,7 @@ export default function FloodHistoryTraining({ lakeId, lakeData }) {
                                 <p>• Vận hành thực tế cắt lũ: <strong className="text-emerald-300">{cutPct}%</strong> (Q xả max = {peakQxa} m³/s)</p>
                                 <p>• LSTM sai số: <strong className="text-cyan-300">MAE = {metrics?.mae ?? "–"} m³/s</strong> — {Number(metrics?.nse) > 0.7 ? "✅ Đủ tin cậy hỗ trợ vận hành" : "⚠️ Cần thêm dữ liệu cải thiện độ chính xác"}</p>
                                 <p>• Vận hành tối ưu theo đề xuất: cắt lũ thêm <strong className="text-yellow-300">~{(Number(optCutPct) - Number(cutPct)).toFixed(1)}%</strong></p>
-                                <p className="text-xs text-blue-300 mt-2">⚠️ Chỉ mang tính tham khảo. Quyết định cuối cùng theo QĐ 1865/QĐ-TTg ngày 23/12/2019.</p>
+                                <p className="text-xs text-blue-300 mt-2">⚠️ Chỉ mang tính tham khảo. Quyết định cuối cùng theo Quy trình vận hành liên hồ QĐ 2138/QĐ-TTg ngày 06/11/2026 và lệnh của người có thẩm quyền.</p>
                             </div>
 
                             {/* Routing table */}

@@ -5,7 +5,7 @@ import { liveLayer } from './stations.js';
 
 // Lớp "Dự báo Q đến hồ (LSTM)": nhãn trên từng hồ với đỉnh Q đến dự báo của lần chạy LSTM mới nhất (job hằng giờ trên
 // VPS, ~12 giờ, dải p10–p90). Bấm nhãn → bảng hồ, thẻ "Dự báo". XGBoost/RF chưa dùng cho dự báo vận hành.
-const MAIN_LAKES = [1, 2, 3, 4];          // 4 hồ trong quy trình liên hồ QĐ 1865
+const MAIN_LAKES = [1, 2, 3, 4];          // 4 hồ chủ lực có dự báo LSTM (Quy trình liên hồ QĐ 2138: thêm Sông Bung 2)
 
 /** Lần chạy mới nhất (cùng generatedAt), chỉ giữ các giờ từ hiện tại trở đi. */
 export function latestRun(rows, now = Date.now()) {

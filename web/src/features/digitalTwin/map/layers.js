@@ -71,7 +71,7 @@ const STYLES = {
       heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
       disableDepthTestDistance: Number.POSITIVE_INFINITY,
     });
-    // 4 hồ trong quy trình liên hồ (QĐ 1865/QĐ-TTg) luôn hiện tên; hồ khác hiện khi phóng gần
+    // 4 hồ chủ lực trong quy trình liên hồ (QĐ 2138/QĐ-TTg) luôn hiện tên; hồ khác hiện khi phóng gần
     const main = [1, 2, 3, 4].includes(prop(e, 'lake_id'));
     e.label = new Cesium.LabelGraphics({
       text: prop(e, 'name').replace(/^Hồ /, ''), font: `${main ? 700 : 600} ${main ? 30 : 26}px "Segoe UI", sans-serif`,

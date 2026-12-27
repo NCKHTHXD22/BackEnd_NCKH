@@ -4,12 +4,12 @@ import { ENV } from '../api/config/env.js';
 
 /**
  * 15 hồ chứa thủy điện lưu vực Vu Gia – Thu Bồn, Đà Nẵng
- * Nguồn: QĐ 1865/QĐ-TTg (2021), hồ sơ thiết kế, dữ liệu Danang API
+ * Nguồn: QĐ 2138/QĐ-TTg ngày 06/11/2026 (thay QĐ 1865/QĐ-TTg), hồ sơ thiết kế, dữ liệu Danang API
  *
  * ID khớp với thuydien_id của Danang API (apiv2.danang.gov.vn)
  */
 const lakes = [
-  // ── 4 hồ liên hồ chính (QĐ 1865/QĐ-TTg 2021) ──────────────────────────────
+  // ── 4 hồ liên hồ chính (QĐ 2138/QĐ-TTg) ──────────────────────────────
   {
     Id_Lake: 1,
     name: 'HỒ A VƯƠNG',

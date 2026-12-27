@@ -19,10 +19,11 @@ const WaterLevelSchema = new mongoose.Schema({
     kind: String,             // river_kttv (trạm KTTV, PCTT) | river_auto | reservoir_auto (trạm tự động muangap/VRain)
     river: String,
     source: String,
-    decision_level: Number,   // QĐ 1865 Điều 6.4: mực nước quyết định vận hành cắt, giảm lũ = (BĐ II + BĐ III) / 2
+    decision_level: Number,   // QĐ 2138 Đ6.4 Bảng 3: mực nước trạm quyết định cắt, giảm lũ (cận dưới; Thành Mỹ 19,0, Hội Khách 15,5, Ái Nghĩa 8,0, Nông Sơn 13,0, Câu Lâu 3,0)
     level_time: Date,         // thời điểm của `level` mới nhất
     location_note: String,
     thresholds_updated_at: Date,
+    thresholds_edited: Boolean,   // ngưỡng đã sửa trên trang quản trị: đồng bộ PCTT không ghi đè
     createdAt: { type: Date, default: Date.now }
 });
 

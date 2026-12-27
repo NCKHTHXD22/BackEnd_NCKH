@@ -2,7 +2,7 @@ import * as Cesium from 'cesium';
 import { demOffset } from '../hoian/hoian.js';
 
 // Mô phỏng diễn biến lũ theo giờ (lộ trình 9.1): mọi lớp chạy theo CÙNG một giờ của trận lũ.
-//   thượng nguồn  hồ chứa: Q đến, Q xả, mực nước, mưa, chế độ QĐ 1865 (chấm màu + nhãn); mưa rơi theo mưa đo
+//   thượng nguồn  hồ chứa: Q đến, Q xả, mực nước, mưa, chế độ theo Quy trình liên hồ (QĐ 1865 trước 06/11/2026, QĐ 2138 từ đó) (chấm màu + nhãn); mưa rơi theo mưa đo
 //   sông          vệt sáng chạy dọc dòng chảy, tốc độ/màu theo lưu lượng từng đoạn
 //   hạ du         trạm KTTV: mực nước + màu theo cấp báo động
 //   Hội An        mặt nước 3D đặt ĐÚNG cao độ (địa hình tự che phần cao hơn mặt nước → nhà bị nước ngập chân),
@@ -12,7 +12,7 @@ import { demOffset } from '../hoian/hoian.js';
 
 export const MODE_COLOR = {
   cut: '#dc2626', maintain: '#f59e0b', lower: '#2563eb', lower_to_pre_flood: '#2563eb', safety: '#7c3aed',
-  normal: '#16a34a', store: '#0891b2', follow_inflow: '#64748b', cooperate: '#64748b',
+  normal: '#16a34a', store: '#0891b2', follow_inflow: '#64748b', cooperate: '#64748b', safety_only: '#94a3b8',
 };
 export const ALARM_COLOR = ['#16a34a', '#eab308', '#f97316', '#dc2626'];          // dưới BĐ I, BĐ I, II, III
 const BUILDING_STOPS = [0.05, 0.5, 1, 2, 3];                                       // khớp DEPTH_STOPS của hoian.js

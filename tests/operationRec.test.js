@@ -1,10 +1,10 @@
-// Khuyến nghị vận hành: giữ các trường cũ, thêm trường regulation theo QĐ 1865. Chạy: npm test
+// Khuyến nghị vận hành: giữ các trường cũ, thêm trường regulation theo QĐ 2138. Chạy: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import lakeCalcService from '../src/services/lakeCalc.service.js';
 import { LAKE_SPECS, ZV_CURVES } from '../src/script/lakeSpecsData.js';
 
-test('operationRecommendation Sông Tranh 2 có regulation theo QĐ 1865', async () => {
+test('operationRecommendation Sông Tranh 2 có regulation theo QĐ 2138', async () => {
     const svc = Object.create(lakeCalcService);
     svc.getSpec = async () => LAKE_SPECS.find(s => s.lake_id === 4);
     svc.getZVCurve = async () => ZV_CURVES.find(c => c.lake_id === 4);
@@ -13,7 +13,7 @@ test('operationRecommendation Sông Tranh 2 có regulation theo QĐ 1865', async
     for (const k of ['level', 'q_rec', 'reason', 'detail', 'actions', 'htl', 'q_in', 'q_out', 'fill_pct']) assert.ok(k in r, k);
     assert.equal(r.regulation.applicable, true);
     assert.ok(['flood', 'dry'].includes(r.regulation.season));
-    assert.match(r.regulation.decision, /1865/);
+    assert.match(r.regulation.decision, /2138/);
 });
 
 test('hồ chưa có bảng Z-V vẫn được khuyến nghị theo mực nước (không ném lỗi)', async () => {

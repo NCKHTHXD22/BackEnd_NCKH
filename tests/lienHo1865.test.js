@@ -1,9 +1,8 @@
-// Kiểm thử quy tắc vận hành theo QĐ 1865/QĐ-TTg. Chạy: npm test
+// Kiểm thử quy tắc vận hành theo QĐ 1865/QĐ-TTg (đã thay bằng QĐ 2138 từ 06/11/2026; giữ để chạy lại trận lũ cũ). Chạy: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate1865, isFloodSeason, dryPeriod, dryLevelRange } from '../src/services/lienHo1865.js';
 import { ZFW, LAKES } from '../src/api/config/qd1865.js';
-import { LAKE_SPECS, ZV_CURVES } from '../src/script/lakeSpecsData.js';
 
 const vn = s => new Date(`${s}T12:00:00+07:00`);
 
@@ -70,15 +69,6 @@ test('bảng Z-W chính thức khớp dung tích Phụ lục I', () => {
         assert.ok(Math.abs(w(L.MNDBT) - L.W_total) < 0.2, `${L.name} W(MNDBT)`);
         assert.ok(Math.abs(w(L.MNC) - L.W_dead) < 0.2, `${L.name} W(MNC)`);
     }
-});
-
-test('lakeSpecsData theo QĐ 1865: MNC < MNDBT ≤ MNGC ≤ đỉnh đập', () => {
-    for (const s of LAKE_SPECS) {
-        assert.ok(s.MNC <= s.MNDBT && s.MNDBT <= s.MNGC && s.MNGC <= s.crest + 0.01, `${s.name}`);
-        assert.ok(s.tailwater_elev < s.MNC + 0.01, `${s.name} hạ lưu < MNC`);
-        assert.match(s.regulation_doc, /1865\/QĐ-TTg ngày 23\/12\/2019/);
-    }
-    assert.equal(ZV_CURVES.length, 5);
 });
 
 test('mực nước trạm vượt mức quyết định → cắt, giảm lũ dù Q chưa tới ngưỡng (Điều 9.1c)', () => {

@@ -12,7 +12,7 @@ import { wrapper } from 'axios-cookiejar-support';
 import { CookieJar } from 'tough-cookie';
 import WaterLevelStation from '../core/entities/WaterLevelStation.js';
 import WaterLevelObservation from '../core/entities/WaterLevelObservation.js';
-import { CONTROL_STATIONS } from '../api/config/qd1865.js';
+import { CONTROL_STATIONS, FLOW_RULES, TABLE3, STATION_DECISION } from '../api/config/qd2138.js';
 
 export const PCTT_HYDRO_URL = 'https://pctt.danang.gov.vn/so-lieu/thuy-van';
 const P = 'dnn$ctr1189$Main$';
@@ -122,7 +122,8 @@ export async function saveStations(parsed) {
     let created = 0, updated = 0;
     for (const st of parsed.stations) {
         const th = parsed.thresholds[st.code] ?? {};
-        const decision = th.level2 != null && th.level3 != null ? Math.round((th.level2 + th.level3) / 2 * 100) / 100 : null;
+        // QĐ 2138 Đ6.4 Bảng 3: mực nước trạm quyết định cắt, giảm lũ ghi số cụ thể (cận dưới); trạm ngoài Bảng 3 không có
+        const decision = STATION_DECISION[st.display ?? st.name]?.[0] ?? null;
         const fields = {
             name: st.display ?? st.name, code: st.code, kind: 'river_kttv', river: st.river, source: PCTT_HYDRO_URL,
             thresholds: { level1: th.level1 ?? null, level2: th.level2 ?? null, level3: th.level3 ?? null },
@@ -130,6 +131,7 @@ export async function saveStations(parsed) {
             ...(st.lat != null && { location: { lat: st.lat, lng: st.lng }, location_note: 'Gần đúng: điểm bắt trên mạng sông – cần xác nhận tọa độ trạm' }),
         };
         const doc = await WaterLevelStation.findOne({ code: st.code });
+        if (doc?.thresholds_edited) { delete fields.thresholds; delete fields.thresholds_updated_at; }
         if (doc) { await WaterLevelStation.updateOne({ _id: doc._id }, { $set: fields }); updated++; }
         else { await new WaterLevelStation({ ...fields, level: null }).save(); created++; }
     }
@@ -163,20 +165,23 @@ export async function syncPcttHydro({ from = new Date(Date.now() - 2 * 86400e3),
 }
 
 /**
- * Trạng thái các trạm quyết định vận hành theo QĐ 1865 (Điều 6, 8, 9) cho một nhóm ('vugia' | 'thubon').
+ * Trạng thái các trạm quyết định vận hành theo QĐ 2138 (Đ6.4 Bảng 3, Đ7–11).
+ * `target`: lake_id của hồ chủ lực (dùng trạm và mức Bảng 3 của đúng hồ đó) hoặc nhóm 'vugia' | 'thubon'.
  * Chỉ dùng số liệu trong vòng `maxAgeH` giờ; không có số liệu → null (quy tắc chỉ xét lưu lượng về hồ).
  */
-export async function controlStationStatus(group, { maxAgeH = 3, now = new Date() } = {}) {
-    const names = CONTROL_STATIONS[group];
+export async function controlStationStatus(target, { maxAgeH = 3, now = new Date() } = {}) {
+    const names = CONTROL_STATIONS[target] ?? FLOW_RULES[target]?.stations;
     if (!names) return null;
+    // Mức Bảng 3 của hồ (theo tên trạm); nhóm hoặc hồ không có Bảng 3 (Sông Bung 2) → mức chung theo trạm
+    const decisionOf = name => (TABLE3[target] ? TABLE3[target].find(r => r.station === name)?.range : STATION_DECISION[name])?.[0] ?? null;
     const codes = names.map(n => BY_NAME[norm(n)]?.code).filter(Boolean);   // tra theo mã: trang ghi "Câu lâu", QĐ ghi "Câu Lâu"
     const docs = await WaterLevelStation.find({ code: { $in: codes } }).lean();
     const fresh = docs.filter(d => d.level != null && d.level_time && now - new Date(d.level_time) <= maxAgeH * 3600e3 && d.thresholds?.level2 != null);
     if (!fresh.length) return null;
     return {
         aboveAlarm2: fresh.some(d => d.level > d.thresholds.level2),
-        aboveDecision: fresh.some(d => d.decision_level != null && d.level > d.decision_level),
+        aboveDecision: fresh.some(d => decisionOf(d.name) != null && d.level >= decisionOf(d.name)),
         belowAlarm1: fresh.every(d => d.thresholds.level1 != null && d.level < d.thresholds.level1),
-        stations: fresh.map(d => ({ name: d.name, level: d.level, time: d.level_time, thresholds: d.thresholds, decision_level: d.decision_level })),
+        stations: fresh.map(d => ({ name: d.name, level: d.level, time: d.level_time, thresholds: d.thresholds, decision_level: decisionOf(d.name) })),
     };
 }
