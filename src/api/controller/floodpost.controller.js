@@ -10,12 +10,15 @@ const DEFAULT_LIST_LIMIT = 200;
 // Tên field honeypot — không hiển thị ở UI thật, bot điền form thường tự động điền vào.
 const HONEYPOT_FIELD = "website";
 
+/** Bản công khai của một báo cáo: không kèm danh tính người gửi (tên, điện thoại, email, vị trí, mã tài khoản). */
+const publicPost = post => ({ ...(post.toObject?.() ?? post), user: null, rejectReason: undefined });
+
 export const getAllFloodPosts = async (req, res) => {
     try {
         const limit = Math.min(Number(req.query.limit) || DEFAULT_LIST_LIMIT, DEFAULT_LIST_LIMIT);
         const skip = Math.max(Number(req.query.skip) || 0, 0);
-        const posts = await postRepo.findWithPopulate({ status: "approved" }, "user", { limit, skip });
-        res.status(200).json(posts);
+        const posts = await postRepo.model.find({ status: "approved" }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean();
+        res.status(200).json(posts.map(publicPost));
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -29,16 +32,11 @@ export const getFloodPostById = async (req, res) => {
         // Note: Population and access control logic simplified to use repository
         await post.populate("user", "name email phone clerkId role");
 
-        if (post.status !== "approved") {
-            const isOwner = req.user && post.user?.clerkId === req.user.clerkId;
-            const isAdmin = req.user && req.user.role === "admin";
-
-            if (!isOwner && !isAdmin) {
-                return res.status(403).json({ message: "Forbidden" });
-            }
-        }
-
-        res.status(200).json(post);
+        const isOwner = Boolean(req.user && post.user?.clerkId === req.user.clerkId);
+        const isAdmin = req.user?.role === "admin";
+        if (isOwner || isAdmin) return res.status(200).json(post);
+        if (post.status !== "approved") return res.status(403).json({ message: "Forbidden" });
+        res.status(200).json(publicPost(post));
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
