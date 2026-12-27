@@ -26,6 +26,14 @@ body {
   min-height: 100vh;
 }
 
+/* Viền khi chọn bằng bàn phím trong khu quản trị */
+@layer components {
+  .admin-focus:focus-visible {
+    outline: 3px solid theme('colors.admin.focus');
+    outline-offset: 2px;
+  }
+}
+
 /* ── Design system utilities (đồng bộ với Frontend/Web) ── */
 
 /* Custom scrollbar */

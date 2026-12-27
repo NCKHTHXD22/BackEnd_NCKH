@@ -22,14 +22,21 @@ class ErrorBoundary extends React.Component {
 import AdminLogin from "./page/admin/Login";
 import AdminRegister from "./page/admin/Register";
 import AdminLayout from "./page/admin/Layout";
-import Pending from "./page/admin/Pending";
-import Approved from "./page/admin/Approved";
-import Rejected from "./page/admin/Rejected";
-import ManageUsers from "./page/admin/ManageUser";
-import ManageAdmins from "./page/admin/ManageAdmin";
+import Overview from "./page/admin/Overview";
+import Operation from "./page/admin/Operation";
+import HecReview from "./page/admin/HecReview";
+import HecLibrary from "./page/admin/HecLibrary";
+import HecDevices from "./page/admin/HecDevices";
+import Stations from "./page/admin/Stations";
+import Lakes from "./page/admin/Lakes";
+import Sources from "./page/admin/Sources";
+import Reports from "./page/admin/Reports";
+import Relief from "./page/admin/Relief";
+import Users from "./page/admin/Users";
+import Admins from "./page/admin/Admins";
+import AuditLog from "./page/admin/AuditLog";
 import ReportsPublic from "./page/Home/Reports";
 import HomePage from "./page/Home/HomePage";
-import AdminDashboard from "./page/admin/AdminDashboard";
 
 // Bản đồ số 3D (CesiumJS ~4 MB) – tải lười để không làm chậm trang bản đồ 2D
 const DigitalTwinPage = lazy(() => import("./features/digitalTwin/DigitalTwinPage"));
@@ -70,13 +77,23 @@ function App() {
                 </RequireAdmin>
               }
             >
-              <Route path="dashboard" element={<AdminDashboard />} />
-              <Route path="pending" element={<Pending />} />
-              <Route path="approved" element={<Approved />} />
-              <Route path="rejected" element={<Rejected />} />
-              <Route path="users" element={<ManageUsers />} />
-              <Route path="admins" element={<ManageAdmins />} />
-              {/* Mặc định vào pending */}
+              <Route path="dashboard" element={<Overview />} />
+              <Route path="operation" element={<Operation />} />
+              <Route path="hec/review" element={<HecReview />} />
+              <Route path="hec/library" element={<HecLibrary />} />
+              <Route path="hec/devices" element={<HecDevices />} />
+              <Route path="stations" element={<Stations />} />
+              <Route path="lakes" element={<Lakes />} />
+              <Route path="sources" element={<Sources />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="relief" element={<Relief />} />
+              <Route path="users" element={<Users />} />
+              <Route path="admins" element={<Admins />} />
+              <Route path="audit" element={<AuditLog />} />
+              {/* Đường dẫn cũ */}
+              {["pending", "approved", "rejected"].map((status) => (
+                <Route key={status} path={status} element={<Navigate to={`/admin/reports?status=${status}`} replace />} />
+              ))}
               <Route index element={<Navigate to="dashboard" replace />} />
             </Route>
 

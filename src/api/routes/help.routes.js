@@ -6,6 +6,7 @@ import {
     getNearbyApprovedHelp,
     approveHelpRequest,
     rejectHelpRequest,
+    restoreHelpRequest,
 } from "../controller/help.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { adminAuth }      from "../middlewares/admin.middleware.js";
@@ -22,8 +23,10 @@ router.post("/",   authMiddleware, upload.array("images", 5), createHelpRequest)
 router.get("/me",  authMiddleware, getUserHelpRequests);
 
 // ── Admin ──
-router.get("/",              authMiddleware, adminAuth, getAllHelpRequests);
-router.patch("/:id/approve", authMiddleware, adminAuth, approveHelpRequest);
-router.patch("/:id/reject",  authMiddleware, adminAuth, rejectHelpRequest);
+// Chỉ adminAuth: quản trị viên đăng nhập bằng JWT riêng, không có phiên Clerk nên thêm authMiddleware là luôn bị 401
+router.get("/",              adminAuth, getAllHelpRequests);
+router.patch("/:id/approve", adminAuth, approveHelpRequest);
+router.patch("/:id/reject",  adminAuth, rejectHelpRequest);
+router.patch("/:id/restore", adminAuth, restoreHelpRequest);
 
 export default router;

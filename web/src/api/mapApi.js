@@ -21,6 +21,9 @@ const mapApi = {
     // Get published (approved) posts for the public view
     getPublicPosts: () => axiosClient.get("/posts").then((res) => res.data),
 
+    // Kết quả HEC-HMS đã duyệt và đang dùng: không tham số trả danh sách, có lake_id trả thêm chuỗi lưu lượng
+    getHecActive: (params) => axiosClient.get("/hec/active", { params }).then((res) => res.data),
+
     // Forecast APIs
     getForecastLstm: (lakeId) => axiosClient.get(`/forecast-lstm/${lakeId}`).then((res) => res.data),
     getForecastRf: (lakeId) => axiosClient.get(`/forecast-rf/${lakeId}`).then((res) => res.data),

@@ -125,7 +125,7 @@ class InflowLakeHistoryService {
      */
     async syncRecentData() {
         const lakes = await InflowLakeRepo.findAll();
-        if (!lakes.length) return;
+        if (!lakes.length) return { rows: 0 };
 
         // Thử scraper trước (axios+cheerio, không cần browser)
         const scraperData = await pcttScraperService.scrapeAllLakes().catch(() => new Map());
@@ -140,7 +140,7 @@ class InflowLakeHistoryService {
             token = await this.getToken();
         } catch (err) {
             console.error('❌ [HISTORY] Both scraper and GOV API token failed.');
-            return;
+            return { rows: 0, message: 'Trang PCTT và API Đà Nẵng đều không trả số liệu' };
         }
 
         const end = new Date();
@@ -152,6 +152,7 @@ class InflowLakeHistoryService {
             totalSaved += await this.fetchAndProcessLakeData(lake, token, start, end);
         }
         console.log(`✅ [CRON] InflowLakeHistory synced ${totalSaved} records via GOV API.`);
+        return { rows: totalSaved, message: 'Trang PCTT không trả số liệu, đã lấy từ API Đà Nẵng' };
     }
 
     /**
@@ -161,7 +162,7 @@ class InflowLakeHistoryService {
         try {
             if (!scraperData || scraperData.size === 0) {
                 console.error('❌ [HISTORY_SCRAPER] No data found on pctt.danang.gov.vn');
-                return;
+                return { rows: 0 };
             }
 
             let totalSaved = 0;
@@ -184,8 +185,10 @@ class InflowLakeHistoryService {
                 totalSaved += docs.length;
             }
             console.log(`✅ [HISTORY_SCRAPER] Synced ${totalSaved} records from HTML tables.`);
+            return { rows: totalSaved };
         } catch (err) {
             console.error('❌ [HISTORY_SCRAPER] Error:', err.message);
+            return { rows: 0, message: err.message };
         }
     }
 

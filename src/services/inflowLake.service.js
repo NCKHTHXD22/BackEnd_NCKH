@@ -51,14 +51,14 @@ class InflowLakeService {
      */
     async syncAllLakeHydroData() {
         const lakes = await inflowLakeRepo.findAll();
-        if (!lakes.length) return;
+        if (!lakes.length) return { rows: 0 };
 
         // Scraper là nguồn chính (axios+cheerio, không cần browser)
         const scraperData = await pcttScraperService.scrapeAllLakes().catch(() => new Map());
         if (scraperData.size > 0) {
-            await this._syncFromScraper(lakes, scraperData);
+            const rows = await this._syncFromScraper(lakes, scraperData);
             console.log('✅ InflowLake đã cập nhật hydro data từ PCTT scraper');
-            return;
+            return { rows };
         }
 
         // Fallback: GOV API (last 6 hours via proxy)
@@ -66,13 +66,15 @@ class InflowLakeService {
         const apiSuccess = await this._syncFromGovApi(lakes);
         if (!apiSuccess) {
             console.error('❌ [HYDRO] Cả scraper và GOV API đều thất bại.');
+            return { rows: 0, message: 'Trang PCTT và API Đà Nẵng đều không trả số liệu' };
         }
         console.log('✅ InflowLake đã cập nhật thông số thủy văn (hydro data)');
+        return { rows: apiSuccess, message: 'Trang PCTT không trả số liệu, đã lấy từ API Đà Nẵng' };
     }
 
     /**
      * Lấy dữ liệu từ API chính của Đà Nẵng (apiv2.danang.gov.vn)
-     * @returns {boolean} true nếu ít nhất 1 hồ được cập nhật thành công
+     * @returns {number} số hồ được cập nhật thành công
      */
     async _syncFromGovApi(lakes) {
         const axios = (await import('axios')).default;
@@ -96,7 +98,7 @@ class InflowLakeService {
             token = data.access_token;
         } catch (err) {
             console.error("❌ [GOV_API] Lấy token thất bại:", err.message);
-            return false; // Báo hiệu thất bại để dùng fallback
+            return 0; // Báo hiệu thất bại để dùng fallback
         }
 
         const end = new Date();
@@ -148,8 +150,7 @@ class InflowLakeService {
             }
         }
 
-        // Trả về true nếu ít nhất 1 hồ có dữ liệu, false nếu toàn bộ thất bại
-        return successCount > 0;
+        return successCount;
     }
 
     /**
@@ -160,8 +161,9 @@ class InflowLakeService {
         try {
             if (!scraperData || scraperData.size === 0) {
                 console.error('❌ [SCRAPER] Không lấy được dữ liệu từ pctt.danang.gov.vn');
-                return;
+                return 0;
             }
+            let updated = 0;
 
             for (const lake of lakes) {
                 const lakeRecords = scraperData.get(lake.Id_Lake);
@@ -182,10 +184,13 @@ class InflowLakeService {
                     data.q_turbine,
                     data.q_spillway,
                 );
+                updated++;
                 console.log(`✔ [SCRAPER] Hồ ${lake.Id_Lake} (${lake.name}) ← HTL: ${data.htl}m | Qvào: ${data.qvao} | Qxả: ${data.luuluongxa}`);
             }
+            return updated;
         } catch (err) {
             console.error('❌ [SCRAPER] Lỗi fallback scraper:', err.message);
+            return 0;
         }
     }
 }

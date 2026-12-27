@@ -1,6 +1,7 @@
 import { helpRepo } from "../../infrastructure/repositories/help.repo.js";
 import { userRepo } from "../../infrastructure/repositories/user.repo.js";
 import cloudinary from "../config/cloudinary.js";
+import { audit } from "../../services/audit.service.js";
 
 // ─── POST /api/help — tạo yêu cầu hỗ trợ (user) ─────────────────────────────
 export const createHelpRequest = async (req, res) => {
@@ -124,41 +125,57 @@ export const getUserHelpRequests = async (req, res) => {
     }
 };
 
-// ─── PATCH /api/help/:id/approve — Admin duyệt yêu cầu ──────────────────────
-export const approveHelpRequest = async (req, res) => {
+// ─── GET /api/admin/help?status=&page=&limit= — danh sách cho trang quản trị ────
+const STATUSES = ["pending", "approved", "rejected"];
+export const listHelpAdmin = async (req, res) => {
     try {
-        const help = await helpRepo.model.findByIdAndUpdate(
-            req.params.id,
-            {
-                status: "approved",
-                approvedAt: new Date(),
-                approvedBy: req.admin?._id || null,
-                rejectReason: null,
-            },
-            { new: true }
-        );
-        if (!help) return res.status(404).json({ message: "Không tìm thấy yêu cầu" });
+        const { status } = req.query;
+        if (status && !STATUSES.includes(status)) return res.status(400).json({ error: "Trạng thái không hợp lệ" });
+        const filter = status ? { status } : {};
+        const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100), page = Math.max(Number(req.query.page) || 1, 1);
+        const [items, total, ...counts] = await Promise.all([
+            helpRepo.model.find(filter).populate("user", "name email phone").sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+            helpRepo.model.countDocuments(filter),
+            ...STATUSES.map(st => helpRepo.model.countDocuments({ status: st })),
+        ]);
+        res.json({ items, total, page, limit, counts: Object.fromEntries(STATUSES.map((st, k) => [st, counts[k]])) });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+const labelOf = help => [help.address?.street, help.address?.ward, help.address?.province].filter(Boolean).join(", ");
+const stateOf = help => ({ status: help.status, rejectReason: help.rejectReason || null });
+
+const decide = (action, build) => async (req, res) => {
+    try {
+        const { error, set } = build(req);
+        if (error) return res.status(400).json({ error });
+        const before = await helpRepo.model.findById(req.params.id).lean();
+        if (!before) return res.status(404).json({ message: "Không tìm thấy yêu cầu" });
+        const help = await helpRepo.model.findByIdAndUpdate(req.params.id, set, { returnDocument: "after" });
+        await audit(req, { action, target_type: "help", target_id: help._id, target_label: labelOf(help), before: stateOf(before), after: stateOf(help) });
         res.json(help);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 };
 
+const approved = req => ({ status: "approved", approvedAt: new Date(), approvedBy: req.admin._id, rejectReason: null });
+
+// ─── PATCH /api/help/:id/approve — Admin duyệt yêu cầu ──────────────────────
+export const approveHelpRequest = decide("help.approve", req => ({ set: approved(req) }));
+
 // ─── PATCH /api/help/:id/reject — Admin từ chối yêu cầu ─────────────────────
-export const rejectHelpRequest = async (req, res) => {
-    try {
-        const help = await helpRepo.model.findByIdAndUpdate(
-            req.params.id,
-            {
-                status: "rejected",
-                rejectReason: req.body.reason || "Không đủ điều kiện",
-                approvedAt: null,
-            },
-            { new: true }
-        );
-        if (!help) return res.status(404).json({ message: "Không tìm thấy yêu cầu" });
-        res.json(help);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-};
+export const rejectHelpRequest = decide("help.reject", req => {
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+    return reason ? { set: { status: "rejected", rejectReason: reason, approvedAt: null, approvedBy: null } } : { error: "Hãy ghi lý do từ chối" };
+});
+
+// ─── PATCH /api/help/:id/restore { status, rejectReason } — hoàn tác hoặc đưa về chờ duyệt ──
+export const restoreHelpRequest = decide("help.restore", req => {
+    const { status = "pending", rejectReason = "" } = req.body ?? {};
+    if (!STATUSES.includes(status)) return { error: "Trạng thái không hợp lệ" };
+    if (status === "approved") return { set: approved(req) };
+    return { set: { status, approvedAt: null, approvedBy: null, rejectReason: status === "rejected" ? String(rejectReason) : null } };
+});

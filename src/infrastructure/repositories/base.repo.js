@@ -13,6 +13,10 @@ export class BaseRepository {
         return this.model.findOne(filter);
     }
 
+    findById(id) {
+        return this.model.findById(id);
+    }
+
     create(data) {
         return this.model.create(data);
     }

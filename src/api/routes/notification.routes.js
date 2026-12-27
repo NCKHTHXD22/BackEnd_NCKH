@@ -20,6 +20,6 @@ router.patch("/:id/read", authMiddleware, markAsRead);
 
 // ── Admin ──
 // POST /api/notifications/system — tạo thông báo hệ thống thủ công
-router.post("/system", authMiddleware, adminAuth, createSystemNotification);
+router.post("/system", adminAuth, createSystemNotification);
 
 export default router;

@@ -2,6 +2,9 @@ import { notificationRepo } from "../../infrastructure/repositories/notification
 import ReservoirAlert from "../../core/entities/ReservoirAlert.js";
 import User from "../../core/entities/User.js";
 import { sendExpoPush } from "../../services/expoPush.service.js";
+import { audit } from "../../services/audit.service.js";
+
+const SYSTEM_TYPES = ["flood_alert", "rain_warning", "reservoir_warning", "route_warning"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const isExpired = (n) => n.expires_at && new Date(n.expires_at) < new Date();
@@ -86,6 +89,9 @@ export const getPublicAlerts = async (req, res) => {
         const systemNotifs = await notificationRepo.model
             .find({
                 user: null,
+                // Bản ghi cũ của báo cáo ẩn danh (post_approved, post_rejected) cũng có user = null nhưng không phải
+                // thông báo hệ thống. Liệt kê chúng bằng src/script/listLeakedNotifications.js
+                type: { $in: SYSTEM_TYPES },
                 is_active: true,
                 $or: [{ expires_at: null }, { expires_at: { $gt: now } }],
             })
@@ -115,11 +121,8 @@ export const createSystemNotification = async (req, res) => {
         const { type, title, content, priority, meta, expires_at } = req.body;
         if (!content) return res.status(400).json({ message: "content là bắt buộc" });
 
-        const validTypes = [
-            "flood_alert", "rain_warning", "reservoir_warning", "route_warning",
-        ];
-        if (!validTypes.includes(type)) {
-            return res.status(400).json({ message: `type phải là: ${validTypes.join(", ")}` });
+        if (!SYSTEM_TYPES.includes(type)) {
+            return res.status(400).json({ message: `type phải là: ${SYSTEM_TYPES.join(", ")}` });
         }
 
         const notif = await notificationRepo.model.create({
@@ -132,6 +135,8 @@ export const createSystemNotification = async (req, res) => {
             is_active: true,
             expires_at: expires_at ? new Date(expires_at) : null,
         });
+
+        await audit(req, { action: "notification.create", target_type: "notification", target_id: notif._id, target_label: title || content, after: { type, title, content, priority, expires_at } });
 
         // Broadcast push tới tất cả user có token
         const usersWithToken = await User.find(

@@ -1,4 +1,5 @@
 import { waterLevelService } from "../../services/waterLevel.service.js";
+import { audit, diff } from "../../services/audit.service.js";
 
 export const getAllWaterLevels = async (req, res) => {
     res.json(await waterLevelService.getAll());
@@ -8,16 +9,28 @@ export const getWaterLevelById = async (req, res) => {
     res.json(await waterLevelService.getById(req.params.id));
 };
 
+const stationState = s => ({ name: s.name, thresholds: s.thresholds, decision_level: s.decision_level });
+const logStation = (req, action, station, change) => audit(req, { action, target_type: "station", target_id: station._id, target_label: station.name || station.code, ...change });
+
 export const createWaterLevel = async (req, res) => {
-    res.json(await waterLevelService.create(req.body));
+    const station = await waterLevelService.create(req.body);
+    await logStation(req, "station.create", station, { after: stationState(station.toObject()) });
+    res.json(station);
 };
 
 export const updateWaterLevel = async (req, res) => {
-    res.json(await waterLevelService.update(req.params.id, req.body));
+    const before = await waterLevelService.getById(req.params.id);
+    if (!before) return res.status(404).json({ error: "Không có trạm này" });
+    const old = stationState(before.toObject());
+    const station = await waterLevelService.update(req.params.id, req.body);
+    await logStation(req, "station.update", station, diff(old, stationState(station.toObject())));
+    res.json(station);
 };
 
 export const deleteWaterLevel = async (req, res) => {
-    res.json(await waterLevelService.delete(req.params.id));
+    const station = await waterLevelService.delete(req.params.id);
+    if (station) await logStation(req, "station.delete", station, { before: stationState(station.toObject()) });
+    res.json(station);
 };
 
 // GET /api/water-level/observations/:code?from=&to=  – chuỗi mực nước của trạm (mặc định 3 ngày gần nhất)

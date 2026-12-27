@@ -1,6 +1,6 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
-import { hecTokenAuth } from "../middlewares/hecToken.middleware.js";
+import { hecIdentify, hecApproved } from "../middlewares/hecToken.middleware.js";
 import { createHecRun, putHecChunk, completeHecRun, listHecRuns } from "../controller/hecIngest.controller.js";
 
 // API nhận kết quả từ plugin hec_push (HES-RAS/hec_push). Quy ước gọi: xem README của plugin.
@@ -13,7 +13,7 @@ router.use(rateLimit({
     skipSuccessfulRequests: true,
     message: { error: "Quá nhiều yêu cầu lỗi, vui lòng thử lại sau." },
 }));
-router.use(hecTokenAuth);
+router.use(hecIdentify, hecApproved);
 // Giữ nguyên văn nội dung để so SHA-256. Tự giải nén gzip; giới hạn tính trên kích thước sau giải nén.
 router.use(express.raw({ type: "application/json", limit: "10mb" }));
 

@@ -34,9 +34,11 @@ const LakeSpecSchema = new mongoose.Schema(
 
         // ── Môi trường ─────────────────────────────────────────────────
         min_env_flow:       { type: Number, default: 4 },   // Q sinh thái tối thiểu (m³/s)
-        min_flow_rule:      { type: String },               // Quy định lưu lượng tối thiểu (QĐ 1865, Điều 13)
+        min_flow_rule:      { type: String },               // Quy định lưu lượng tối thiểu (QĐ 2138, Đ15)
 
-        // ── Bổ sung theo Phụ lục I, QĐ 1865/QĐ-TTg ───────────────────
+        // ── Bổ sung theo Phụ lục I, QĐ 2138/QĐ-TTg (trường kỹ thuật chưa có trong sổ tay: QĐ 1865) ──
+        reg_name:            { type: String },  // Tên hồ trong Quy trình (vd. "Đak Mi 4A")
+        design_flood_level:  { type: Number },  // MN lũ thiết kế (m)
         useful_volume:       { type: Number },  // Dung tích hữu ích (triệu m³)
         catchment_km2:       { type: Number },  // Diện tích lưu vực (km²)
         q_mean:              { type: Number },  // Lưu lượng trung bình nhiều năm (m³/s)
@@ -53,6 +55,10 @@ const LakeSpecSchema = new mongoose.Schema(
         MNGC_note:           { type: String },
         tailwater_note:      { type: String },
         note:                { type: String },
+
+        // Trường đã sửa trên trang quản trị: nạp lại lakeSpecsData.js không ghi đè
+        edited_fields: { type: [String], default: undefined },
+        edited_by:     { type: String },
 
         updated_at: { type: Date, default: Date.now },
     },

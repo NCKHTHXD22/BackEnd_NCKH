@@ -93,6 +93,7 @@ class RainLakeHistoryService {
   async generateAt(rawTime) {
     const bucket = toHourlyBucket(rawTime);
     const lakes = await InflowLake.find();
+    let withRain = 0;       // số hồ có ít nhất một trạm mưa trong giờ này
 
     for (const lake of lakes) {
       const uuids = MAP[lake.Id_Lake] || [];
@@ -115,6 +116,7 @@ class RainLakeHistoryService {
         }
       }
 
+      if (sources.length) withRain++;
       const sumDepth = idw(lake, sources);
       const level = classifyRain(sumDepth);
 
@@ -130,6 +132,7 @@ class RainLakeHistoryService {
         `📊 [HISTORY] Hồ ${lake.Id_Lake} @ ${bucket.toISOString()} → ${sumDepth}`
       );
     }
+    return { rows: withRain, message: withRain < lakes.length ? `${lakes.length - withRain}/${lakes.length} hồ không có trạm mưa nào trả số liệu` : undefined };
   }
 
   async backfillFromRainHistory() {

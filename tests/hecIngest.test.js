@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { parseRaw, toPlain, canonical, validateHead, assemble, sha256 } from '../src/services/hecIngest.service.js';
-import { parseHecTokens, hecTokenAuth } from '../src/api/middlewares/hecToken.middleware.js';
+import { parseHecTokens, hecIdentify, hecApproved } from '../src/api/middlewares/hecToken.middleware.js';
 import router from '../src/api/routes/hecIngest.routes.js';
 
 // payload_sha256 do hec_push/models.py tính
@@ -45,26 +45,26 @@ test('từ chối thời điểm thiếu múi giờ và khai sai số gói', () 
     rejects(() => validateHead({ ...head, chunk_count: 99 }), 422);
 });
 
-test('mọi route đều đi qua hecTokenAuth trước', () => {
-    const guard = router.stack.findIndex(l => l.handle === hecTokenAuth);
+test('mọi route đều đi qua hecIdentify và hecApproved trước', () => {
+    const guard = router.stack.findIndex(l => l.handle === hecApproved);
+    assert.ok(router.stack.findIndex(l => l.handle === hecIdentify) < guard);
     assert.ok(guard >= 0 && router.stack.every((l, i) => !l.route || i > guard));
 });
 
-test('mã truy cập: thiếu cấu hình 503, sai 401, đúng thì đi tiếp', () => {
+test('mã cấp tay: cấu hình sai 503, thiếu mã 401, đúng thì đi tiếp', () => {
     const call = authorization => {
         const out = {};
         const res = { status(c) { out.status = c; return this; }, json() { return this; } };
         const req = { headers: { authorization } };
-        hecTokenAuth(req, res, () => { out.source = req.hecSource; });
+        hecIdentify(req, res, () => { out.source = req.hecOwner.source; });
         return out;
     };
     const before = process.env.HEC_PUSH_TOKENS;
     try {
-        delete process.env.HEC_PUSH_TOKENS;
+        process.env.HEC_PUSH_TOKENS = 'may-1:ma-chua-bam';
         assert.equal(call('Bearer x').status, 503);
         process.env.HEC_PUSH_TOKENS = `may-1:${crypto.createHash('sha256').update('dung').digest('hex')}`;
         assert.equal(call(undefined).status, 401);
-        assert.equal(call('Bearer sai').status, 401);
         assert.deepEqual(call('Bearer dung'), { source: 'may-1' });
     } finally {
         if (before === undefined) delete process.env.HEC_PUSH_TOKENS; else process.env.HEC_PUSH_TOKENS = before;

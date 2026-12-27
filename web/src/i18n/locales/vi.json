@@ -229,6 +229,29 @@
     "detailExplainTitle": "Giải thích chi tiết",
     "recFooter1": "Khuyến nghị được tính toán dựa trên mực nước hồ hiện tại, cân bằng nước và dự báo lưu lượng LSTM 12 giờ tới. Vui lòng tham khảo thêm quy trình vận hành hồ chứa theo",
     "recFooter2": "trước khi quyết định xả.",
+    "regTitle": "Theo Quy trình liên hồ",
+    "regFlood": "Mùa lũ",
+    "regDry": "Mùa cạn",
+    "regPeriod": "thời kỳ",
+    "regTable1": "Bảng 1 – MN cao nhất bình thường",
+    "regTable2": "Bảng 2 – MN đón lũ thấp nhất",
+    "regTable3": "Bảng 3 – trạm quyết định cắt lũ",
+    "regFlow": "Q về: lũ đến / duy trì / cắt lũ",
+    "regAnnex3": "Phụ lục III – khoảng MN mùa cạn",
+    "regQout": "Q xả TB ngày yêu cầu",
+    "regAuthority": "Người quyết",
+    "regMode": {
+      "lower": "Hạ thấp mực nước",
+      "maintain": "Duy trì mực nước",
+      "cut": "Cắt, giảm lũ",
+      "safety": "An toàn công trình",
+      "lower_to_pre_flood": "Đưa về Bảng 1",
+      "normal": "Bình thường",
+      "store": "Tích nước cuối mùa",
+      "follow_inflow": "Xả bằng Q về",
+      "cooperate": "Phối hợp giảm lũ",
+      "safety_only": "Bảo đảm an toàn (đơn hồ)"
+    },
     "opLogTitle": "NHẬT KÝ VẬN HÀNH TỰ ĐỘNG",
     "records": "{{count}} bản ghi",
     "checking": "⟳ Đang kiểm tra...",
@@ -574,7 +597,7 @@
       "level1": "Báo động I",
       "level2": "Báo động II",
       "level3": "Báo động III",
-      "decision_level": "Mực nước quyết định vận hành (QĐ 1865)",
+      "decision_level": "Mực nước quyết định cắt, giảm lũ (QĐ 2138, Bảng 3)",
       "location_note": "Ghi chú tọa độ"
     },
     "unit": {
@@ -599,7 +622,7 @@
       "rainLight": "mưa nhỏ",
       "rainNone": "không mưa",
       "upstream": "Thượng nguồn · hồ chứa",
-      "upstreamHint": "Số liệu đo theo giờ tại hồ; chế độ vận hành theo QĐ 1865 (5 hồ có quy tắc).",
+      "upstreamHint": "Số liệu đo theo giờ tại hồ; chế độ vận hành theo Quy trình liên hồ hiệu lực tại thời điểm trận lũ (QĐ 1865 trước 06/11/2026, QĐ 2138 từ 06/11/2026).",
       "flyUpstream": "Bay lên thượng nguồn",
       "qIn": "Q đến",
       "qOut": "Q xả",
@@ -711,5 +734,767 @@
     },
     "forecastButton": "Dự báo 24 giờ",
     "forecastHint": "Chạy diễn biến 24 giờ tới theo dự báo Q đến LSTM: hồ → sông → trạm → ngập"
+  },
+  "admin": {
+    "brand": {
+      "title": "Quản trị cảnh báo lũ",
+      "basin": "Vu Gia – Thu Bồn",
+      "subtitle": "Cảnh báo lũ Vu Gia – Thu Bồn"
+    },
+    "shell": {
+      "navLabel": "Các mục quản trị",
+      "openNav": "Mở danh mục",
+      "closeNav": "Đóng danh mục",
+      "map2d": "Bản đồ 2D",
+      "map3d": "Bản đồ số 3D",
+      "logout": "Đăng xuất",
+      "switchLang": "VI / EN, chuyển sang tiếng Anh",
+      "waiting": "đang chờ"
+    },
+    "groups": {
+      "overview": "Tổng quan",
+      "model": "Dữ liệu mô hình",
+      "observation": "Quan trắc và dự báo",
+      "community": "Cộng đồng",
+      "system": "Hệ thống"
+    },
+    "nav": {
+      "dashboard": "Tổng quan",
+      "operation": "Vận hành hồ",
+      "hecReview": "Duyệt dữ liệu HEC",
+      "hecLibrary": "Kho dữ liệu đã duyệt",
+      "hecDevices": "Máy gửi dữ liệu",
+      "stations": "Trạm quan trắc",
+      "lakes": "Hồ chứa và thông số",
+      "sources": "Nguồn số liệu tự động",
+      "reports": "Báo cáo ngập",
+      "relief": "Yêu cầu cứu trợ",
+      "users": "Người dùng",
+      "admins": "Quản trị viên",
+      "audit": "Nhật ký thao tác"
+    },
+    "pages": {
+      "hecReview": "Kết quả mô hình do hec_push gửi lên nằm ở đây cho tới khi được duyệt. Chỉ bộ đã duyệt mới dùng được trên bản đồ và các phần khác của web.",
+      "hecLibrary": "Mỗi hồ dùng một bản. Khi mô hình được cập nhật và chạy lại, duyệt bản mới rồi chọn nó ở đây; bản cũ vẫn được giữ.",
+      "hecDevices": "Máy cài hec_push tự đăng ký và gửi được ngay. Khóa một máy thì máy đó không gửi thêm được; dữ liệu đã gửi vẫn còn.",
+      "stations": "Mực nước mới nhất và ngưỡng báo động của từng trạm. Sửa ngưỡng ở đây sẽ đổi cảnh báo trên bản đồ.",
+      "lakes": "Thông số theo Quyết định 2138/QĐ-TTg ngày 06/11/2026. Các phép tính vận hành và cảnh báo đều đọc từ bảng này.",
+      "sources": "Các tác vụ máy chủ tự chạy để lấy số liệu và dự báo. Nguồn nào chậm hoặc lỗi được xếp lên trên.",
+      "relief": "Yêu cầu gửi từ ứng dụng di động. Duyệt xong thì người ở gần mới thấy, nên hãy xử lý mục này trước.",
+      "audit": "Ai đã duyệt, từ chối hay sửa gì, và lúc nào. Nhật ký chỉ xem, không sửa hay xóa được.",
+      "dashboard": "Những việc cần người quản trị xử lý và tình trạng hệ thống lúc này.",
+      "operation": "Mực nước, dự báo và khuyến nghị xả của từng hồ, xét theo Quyết định 2138/QĐ-TTg.",
+      "reports": "Duyệt báo cáo người dân gửi trước khi hiện lên bản đồ công khai.",
+      "users": "Tài khoản của ứng dụng di động. Tài khoản bị khóa không gửi được báo cáo.",
+      "admins": "Người có quyền vào trang này. Tài khoản tự đăng ký phải được một quản trị viên khác duyệt."
+    },
+    "common": {
+      "loading": "Đang tải…",
+      "empty": "Không có mục nào ở trạng thái này.",
+      "loadError": "Không tải được dữ liệu.",
+      "retry": "Thử lại",
+      "cancel": "Hủy",
+      "undo": "Hoàn tác",
+      "undone": "Đã hoàn tác.",
+      "undoFailed": "Không hoàn tác được. Hãy tải lại trang để xem trạng thái hiện tại.",
+      "closeToast": "Đóng thông báo",
+      "pagination": "Phân trang",
+      "range": "{{from}}–{{to}} trong {{total}}",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "sending": "Đang gửi…",
+      "status": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Từ chối",
+        "all": "Tất cả"
+      },
+      "filterStatus": "Lọc theo trạng thái",
+      "time": "Thời điểm",
+      "lake": "Hồ",
+      "state": "Trạng thái",
+      "actions": "Thao tác",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "reopen": "Đưa về chờ duyệt",
+      "edit": "Sửa",
+      "delete": "Xóa",
+      "save": "Lưu",
+      "showTable": "Xem bảng số",
+      "showChart": "Xem biểu đồ",
+      "noMatch": "Không có mục nào khớp từ tìm kiếm.",
+      "conflict": "Mục này vừa được người khác thay đổi. Số liệu đã tải lại, hãy xem rồi làm lại.",
+      "invalid": "Dữ liệu nhập chưa hợp lệ.",
+      "notFound": "Mục này không còn nữa.",
+      "saveError": "Không lưu được. Hãy thử lại.",
+      "badNumber": "Hãy nhập số, ví dụ 26,5."
+    },
+    "auth": {
+      "loginTitle": "Đăng nhập quản trị",
+      "registerTitle": "Đăng ký quản trị",
+      "username": "Tên đăng nhập",
+      "password": "Mật khẩu",
+      "confirm": "Nhập lại mật khẩu",
+      "fullname": "Họ và tên",
+      "email": "Email",
+      "passwordHint": "Ít nhất {{min}} ký tự.",
+      "mismatch": "Hai lần nhập mật khẩu không giống nhau.",
+      "login": "Đăng nhập",
+      "register": "Gửi đăng ký",
+      "toRegister": "Chưa có tài khoản? Đăng ký",
+      "toLogin": "Đã có tài khoản? Đăng nhập",
+      "backToLogin": "Về trang đăng nhập",
+      "registered": "Đã gửi đăng ký. Bạn vào được sau khi một quản trị viên duyệt.",
+      "expired": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
+      "loginError": {
+        "wrong": "Tên đăng nhập hoặc mật khẩu không đúng.",
+        "pending": "Tài khoản đang chờ một quản trị viên khác duyệt.",
+        "tooMany": "Thử quá nhiều lần. Hãy đợi một lát rồi thử lại.",
+        "failed": "Không kết nối được máy chủ. Hãy thử lại."
+      },
+      "registerError": {
+        "invalid": "Không đăng ký được. Tên đăng nhập có thể đã có người dùng.",
+        "tooMany": "Gửi quá nhiều lần. Hãy đợi một lát rồi thử lại.",
+        "failed": "Không gửi được đăng ký. Hãy thử lại."
+      }
+    },
+    "chart": {
+      "hint": "Rê chuột, chạm hoặc dùng phím mũi tên trên biểu đồ để đọc số.",
+      "now": "Hiện tại"
+    },
+    "hec": {
+      "status": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "using": "Đang dùng",
+        "rejected": "Từ chối"
+      },
+      "listLabel": "Danh sách bộ dữ liệu",
+      "listLine": "Hồ {{lake}}, đỉnh {{peak}} m³/s",
+      "noLake": "chưa rõ",
+      "sentAt": "Gửi {{time}}",
+      "toLook": "{{count}} mục cần xem",
+      "allOk": "Đạt cả {{count}} mục",
+      "noObservedShort": "Không có thực đo",
+      "origin": "Dự án {{project}}, {{engine}}",
+      "chartTitle": "Lưu lượng đến hồ tại {{location}}, m³/s",
+      "chartAlt": "Lưu lượng mô hình tính và thực đo của {{run}}",
+      "tableLabel": "Lưu lượng theo giờ",
+      "model": "Mô hình tính",
+      "observed": "Thực đo",
+      "peaks": "Đỉnh tính {{model}} lúc {{modelAt}}. Đỉnh đo {{observed}} lúc {{observedAt}}.",
+      "download": "Tải Excel",
+      "downloaded": "Đã tải {{run}}.",
+      "checksTitle": "Kiểm tra tự động",
+      "criterion": "Tiêu chí",
+      "result": "Kết quả",
+      "threshold": "Ngưỡng",
+      "rating": "Đánh giá",
+      "check": {
+        "nse": "NSE",
+        "volume_bias_pct": "Sai lệch tổng lượng",
+        "peak_bias_pct": "Sai lệch đỉnh lũ",
+        "peak_time_hours": "Giờ xuất hiện đỉnh",
+        "shift_hours": "Lệch giờ cả chuỗi",
+        "missing_pct": "Thực đo bị thiếu"
+      },
+      "rule": {
+        "nse": "Đạt từ {{ok}}; xem lại từ {{look}}",
+        "band": "Trong ±{{ok}}%; xem lại tới ±{{look}}%",
+        "peakTime": "Lệch không quá {{hours}} giờ",
+        "shift": "Dưới {{hours}} giờ; 7 giờ là dấu hiệu sai múi giờ",
+        "missing": "Dưới {{percent}}%"
+      },
+      "grade": {
+        "ok": "Đạt",
+        "look": "Cần xem",
+        "fail": "Không đạt"
+      },
+      "early": "Sớm {{hours}} giờ",
+      "late": "Muộn {{hours}} giờ",
+      "onTime": "Đúng giờ",
+      "hours": "{{hours}} giờ",
+      "noObserved": "Bộ này không có chuỗi thực đo nên không chấm tự động được. Hãy tự xem biểu đồ trước khi duyệt.",
+      "advice": "Bộ này có mục không đạt. Nên từ chối và hiệu chỉnh lại mô hình trước khi dùng.",
+      "period": "Kỳ tính",
+      "fromTo": "{{from}} đến {{to}}",
+      "executed": "Chạy mô hình lúc",
+      "sentFrom": "Gửi từ máy",
+      "size": "Khối lượng",
+      "sizeValue": "{{series}} chuỗi, {{values}} giá trị",
+      "lake": "Dùng cho hồ",
+      "pickLake": "Chọn hồ",
+      "location": "Vị trí trong mô hình",
+      "note": "Ghi chú",
+      "noteHint": "Bắt buộc khi từ chối",
+      "needLake": "Hãy chọn hồ cho bộ số liệu này.",
+      "needNote": "Hãy ghi lý do từ chối để người gửi biết cần sửa gì.",
+      "approveUse": "Duyệt và dùng cho hồ",
+      "approveOnly": "Chỉ duyệt, chưa dùng",
+      "reject": "Từ chối",
+      "state": {
+        "approved": "Đã duyệt, chưa dùng cho hồ nào.",
+        "using": "Đang dùng cho hồ {{lake}}.",
+        "rejected": "Đã từ chối."
+      },
+      "reviewedBy": "{{name}} xử lý lúc {{time}}.",
+      "noteWas": "Ghi chú: {{note}}",
+      "done": {
+        "use": "Đã duyệt {{run}} và dùng cho hồ {{lake}}.",
+        "approve": "Đã duyệt {{run}}.",
+        "reject": "Đã từ chối {{run}}: {{note}}",
+        "reopen": "Đã đưa {{run}} về chờ duyệt."
+      }
+    },
+    "library": {
+      "search": "Tìm hồ",
+      "searchHint": "Tên hồ",
+      "coverage": "{{count}} trên {{total}} hồ đang có bản dùng",
+      "empty": "Chưa có bộ dữ liệu nào được duyệt.",
+      "current": "Bản đang dùng",
+      "noneActive": "Có bản đã duyệt, chưa chọn",
+      "count": "Số bản",
+      "open": "Xem bản",
+      "viewing": "Đang xem",
+      "openAria": "Xem các bản của hồ {{lake}}",
+      "versionsOf": "Các bản đã duyệt của hồ {{lake}}",
+      "versionInfo": "Chạy {{time}}, NSE {{nse}}. {{name}} duyệt lúc {{at}}.",
+      "use": "Dùng bản này",
+      "revoke": "Thu hồi duyệt",
+      "compare": "So với học máy",
+      "nowUsing": "Hồ {{lake}} chuyển sang dùng {{run}}.",
+      "revoked": "Đã thu hồi duyệt {{run}}.",
+      "missingTitle": "{{count}} hồ chưa có dữ liệu mô hình",
+      "missingText": "{{lakes}}. Hồ xuất hiện ở bảng trên ngay khi có bộ đầu tiên được duyệt."
+    },
+    "devices": {
+      "quotaTitle": "Hạn mức {{hours}} giờ",
+      "values": "Giá trị nhận",
+      "runs": "Lần chạy nhận",
+      "quotaNote": "Hạn mức tính riêng cho từng máy. Đang hiện {{name}}, máy gửi nhiều nhất.",
+      "empty": "Chưa có máy nào đăng ký. Cài hec_push trên máy chạy HEC-HMS để bắt đầu.",
+      "machine": "Máy",
+      "manual": "Dùng mã cấp tay; gỡ mã trong cấu hình máy chủ để ngừng nhận",
+      "status": {
+        "approved": "Được gửi",
+        "pending": "Chờ duyệt",
+        "revoked": "Đã khóa"
+      },
+      "ip": "Địa chỉ IP gần nhất",
+      "lastSeen": "Lần cuối kết nối",
+      "sent": "Đã gửi",
+      "approve": "Duyệt máy",
+      "unlock": "Mở khóa",
+      "revoke": "Khóa máy",
+      "approveAria": "Cho phép {{name}} gửi dữ liệu",
+      "revokeAria": "Khóa {{name}}",
+      "approved": "{{name}} được gửi dữ liệu.",
+      "revoked": "Đã khóa {{name}}.",
+      "note": "Máy mới trùng tên hoặc IP với một máy đã khóa phải chờ duyệt, để máy bị khóa không cài lại rồi gửi tiếp."
+    },
+    "community": {
+      "noLocation": "Người gửi không ghim vị trí",
+      "mapAlt": "Bản đồ, ghim tại {{at}}",
+      "noPhoto": "Người gửi không kèm ảnh",
+      "photoAlt": "Ảnh {{index}} trên {{total}} do người gửi kèm",
+      "reason": "Lý do từ chối",
+      "reasonHint": "Bắt buộc khi từ chối; người gửi sẽ thấy",
+      "needReason": "Hãy ghi lý do từ chối.",
+      "reasonWas": "Lý do: {{reason}}",
+      "approved": "Đã duyệt: {{place}}.",
+      "rejected": "Đã từ chối: {{place}}. Lý do: {{reason}}",
+      "reopened": "Đã đưa về chờ duyệt: {{place}}."
+    },
+    "posts": {
+      "list": "Danh sách báo cáo",
+      "type": "Loại báo cáo",
+      "allTypes": "Mọi loại",
+      "level": "Mức ngập",
+      "levelCm": "Mức ngập, cm",
+      "ai": "AI đo từ ảnh",
+      "aiNone": "Chưa đo",
+      "aiUnclear": "Không rõ",
+      "aiValue": "{{level}}, tin cậy {{score}}%",
+      "area": "Khu vực",
+      "areaType": {
+        "0": "Trong nhà",
+        "1": "Ngoài đường",
+        "2": "Khu vực khác"
+      },
+      "from": "Từ",
+      "to": "Đến",
+      "landslide": "Tình trạng sạt lở",
+      "landslideType": {
+        "0": "Có nguy cơ",
+        "1": "Đã sạt lở"
+      },
+      "startTime": "Bắt đầu lúc",
+      "endTime": "Kết thúc lúc",
+      "sentAt": "Gửi lúc",
+      "sender": "Người gửi",
+      "anonymous": "Ẩn danh, gửi từ web",
+      "description": "Mô tả",
+      "noDescription": "Không có",
+      "province": "Tỉnh, thành phố",
+      "district": "Quận, huyện",
+      "address": "Địa chỉ",
+      "latitude": "Vĩ độ",
+      "longitude": "Kinh độ",
+      "badPoint": "Tọa độ phải nằm trong lãnh thổ Việt Nam.",
+      "edit": "Sửa nội dung",
+      "editTitle": "Sửa báo cáo",
+      "saved": "Đã sửa báo cáo.",
+      "deleteTitle": "Xóa báo cáo này?",
+      "deleteBody": "{{place}}. Xóa rồi không lấy lại được.",
+      "deleted": "Đã xóa báo cáo: {{place}}.",
+      "state": {
+        "approved": "Đang hiện trên bản đồ công khai.",
+        "rejected": "Không hiện trên bản đồ."
+      }
+    },
+    "relief": {
+      "list": "Danh sách yêu cầu",
+      "content": "Nội dung",
+      "sender": "Người gửi",
+      "phone": "Điện thoại",
+      "noPhone": "Tài khoản chưa có số",
+      "noW3w": "Chưa có",
+      "sentAt": "Gửi lúc",
+      "state": {
+        "approved": "Người ở gần đang thấy yêu cầu này.",
+        "rejected": "Không hiện cho người khác."
+      }
+    },
+    "stations": {
+      "filter": "Lọc theo sông",
+      "group": {
+        "all": "Tất cả",
+        "vuGia": "Vu Gia",
+        "thuBon": "Thu Bồn",
+        "camLe": "Cẩm Lệ",
+        "missing": "Thiếu số liệu"
+      },
+      "station": "Trạm",
+      "river": "Sông, vị trí",
+      "level": "Mực nước, m",
+      "thresholds": "Báo động I / II / III, m",
+      "decision": "Mức cắt lũ, m",
+      "noData": "Chưa có số liệu",
+      "empty": "Không có trạm nào ở nhóm này.",
+      "edit": "Sửa ngưỡng",
+      "editAria": "Sửa ngưỡng trạm {{name}}",
+      "editTitle": "Ngưỡng báo động trạm {{name}}, m",
+      "level1": "Báo động I",
+      "level2": "Báo động II",
+      "level3": "Báo động III",
+      "order": "Ngưỡng phải tăng dần: I nhỏ hơn II, II nhỏ hơn III.",
+      "save": "Lưu ngưỡng",
+      "saved": "Đã đổi ngưỡng báo động trạm {{name}}.",
+      "note": "Ngưỡng đã sửa ở đây được giữ nguyên khi máy chủ đồng bộ số liệu từ PCTT Đà Nẵng."
+    },
+    "lakes": {
+      "searchHint": "Tên hồ hoặc tên sông",
+      "column": {
+        "MNC": "MN chết, m",
+        "MNDBT": "MN dâng bình thường, m",
+        "MNGC": "MN gia cường, m",
+        "total_volume": "Dung tích, triệu m³",
+        "capacity_mw": "Công suất, MW"
+      },
+      "field": {
+        "MNC": "Mực nước chết, m",
+        "MNDBT": "Mực nước dâng bình thường, m",
+        "MNGC": "Mực nước gia cường, m",
+        "total_volume": "Dung tích toàn bộ, triệu m³",
+        "capacity_mw": "Công suất lắp máy, MW",
+        "max_turbine_flow": "Lưu lượng lớn nhất qua tuabin, m³/s"
+      },
+      "zv": "Đường Z–V",
+      "zvYes": "Đã có",
+      "zvNo": "Còn thiếu",
+      "editTitle": "Sửa thông số hồ {{name}}",
+      "editAria": "Sửa thông số hồ {{name}}",
+      "save": "Lưu thông số",
+      "saved": "Đã đổi thông số hồ {{name}}.",
+      "order": "Mực nước phải theo thứ tự: chết ≤ dâng bình thường ≤ gia cường.",
+      "crest": "Mực nước gia cường không được cao hơn đỉnh đập ({{crest}} m).",
+      "negative": "Giá trị không được âm."
+    },
+    "sources": {
+      "source": "Nguồn",
+      "schedule": "Lịch chạy",
+      "last": "Lần chạy gần nhất",
+      "condition": "Tình trạng",
+      "rows": "{{rows}} dòng số liệu",
+      "atMinute": "Phút {{minute}} mỗi giờ",
+      "atMinutes": "Phút {{minutes}} mỗi giờ",
+      "everyMinutes": "Mỗi {{minutes}} phút",
+      "status": {
+        "ok": "Bình thường",
+        "empty": "Thiếu số liệu",
+        "error": "Lỗi",
+        "late": "Chậm",
+        "never": "Chưa chạy lần nào",
+        "running": "Đang chạy"
+      },
+      "run": "Chạy ngay",
+      "runAria": "Chạy ngay {{name}}",
+      "started": "Đã yêu cầu chạy: {{name}}.",
+      "schedulerOff": "Lịch tự động đang tắt trên máy chủ này, nên các nguồn chỉ chạy khi bấm “Chạy ngay”.",
+      "job": {
+        "rainRealtime": {
+          "name": "Mưa hiện tại các trạm VRain",
+          "note": "Bản đồ mưa và mưa theo giờ"
+        },
+        "rainHistory": {
+          "name": "Lịch sử mưa VRain",
+          "note": "Tính lại mưa giờ của các trạm"
+        },
+        "rainLakeHistory": {
+          "name": "Mưa bình quân lưu vực hồ",
+          "note": "Nội suy từ các trạm mưa"
+        },
+        "inflowLake": {
+          "name": "Số liệu vận hành hồ",
+          "note": "Mực nước, Q đến, Q xả"
+        },
+        "inflowLakeHistory": {
+          "name": "Lịch sử vận hành hồ",
+          "note": "Dùng cho biểu đồ và mô hình dự báo"
+        },
+        "pcttHydro": {
+          "name": "Mực nước sông PCTT Đà Nẵng",
+          "note": "Trạm thủy văn trên Vu Gia, Thu Bồn, Cẩm Lệ"
+        },
+        "autoStations": {
+          "name": "Trạm mực nước tự động",
+          "note": "Bản đồ mưa ngập Đà Nẵng"
+        },
+        "lstmForecast": {
+          "name": "Dự báo LSTM",
+          "note": "Lưu lượng đến hồ, có khoảng P10–P90"
+        },
+        "xgbForecast": {
+          "name": "Dự báo XGBoost",
+          "note": "Lưu lượng đến hồ, có khoảng P10–P90"
+        },
+        "rfForecast": {
+          "name": "Dự báo Random Forest",
+          "note": "Lưu lượng đến hồ"
+        },
+        "floodAlert": {
+          "name": "Kiểm tra cảnh báo hồ",
+          "note": "Gửi thông báo khi mức tăng"
+        },
+        "proximityAlert": {
+          "name": "Cảnh báo người dùng ở gần",
+          "note": "Ngập hoặc mưa rất lớn quanh vị trí"
+        }
+      }
+    },
+    "overview": {
+      "reload": "Tải lại",
+      "reloaded": "Đang tải lại số liệu.",
+      "todoTitle": "Đang chờ bạn xử lý",
+      "todo": {
+        "hec": {
+          "label": "Bộ dữ liệu HEC-HMS chờ duyệt",
+          "note": "Chưa duyệt thì web chưa dùng tới",
+          "open": "Duyệt dữ liệu"
+        },
+        "posts": {
+          "label": "Báo cáo ngập chờ duyệt",
+          "note": "Người dân gửi từ web và ứng dụng",
+          "open": "Xem báo cáo"
+        },
+        "help": {
+          "label": "Yêu cầu cứu trợ chờ duyệt",
+          "note": "Duyệt xong thì người ở gần mới thấy",
+          "open": "Xem yêu cầu"
+        },
+        "admins": {
+          "label": "Tài khoản quản trị tự đăng ký",
+          "note": "Chưa đăng nhập được cho tới khi có người duyệt",
+          "open": "Xem tài khoản"
+        }
+      },
+      "lakesTitle": "Mực nước hồ, m",
+      "outOf": "trên {{level}}",
+      "lakesNote": "Thanh thể hiện mực nước giữa mực nước chết và mực nước dâng bình thường.",
+      "seeAll": "Xem tất cả",
+      "lastRun": "Chạy lúc {{time}}",
+      "postsTitle": "Báo cáo ngập theo trạng thái",
+      "usersTitle": "Người dùng mới",
+      "week": "Tuần này",
+      "month": "Tháng này",
+      "year": "Năm nay"
+    },
+    "operation": {
+      "model": "Mô hình dự báo",
+      "level": "Mực nước hồ",
+      "levelAt": "Mực nước lúc {{time}}",
+      "state": {
+        "normal": "Bình thường",
+        "low": "Mức thấp",
+        "watch": "Theo dõi",
+        "warning": "Chú ý",
+        "danger": "Khẩn cấp"
+      },
+      "mark": {
+        "MNGC": "{{level}} m, gia cường",
+        "MNDBT": "{{level}} m, bình thường",
+        "MNC": "{{level}} m, chết"
+      },
+      "reservoirAlt": "Mặt cắt hồ: mực nước {{level}} m, mực nước dâng bình thường {{normal}} m",
+      "noSpec": "Chưa có thông số của hồ này.",
+      "inflow": "Nước về hồ",
+      "outflow": "Đang xả",
+      "spec": {
+        "totalVol": "Dung tích, triệu m³",
+        "capacity": "Công suất, MW",
+        "maxTurbineFlow": "Qua tuabin tối đa, m³/s",
+        "turbines": "Số tổ máy"
+      },
+      "forecastTitle": "Nước về hồ 12 giờ tới, m³/s",
+      "forecastAlt": "Lưu lượng đến thực đo và dự báo {{model}}",
+      "observedIn": "Q đến thực đo",
+      "observedOut": "Q xả",
+      "forecastBy": "Dự báo {{model}}",
+      "band": "Khoảng P10–P90",
+      "firstHour": "Bắt đầu {{time}}: {{value}} m³/s",
+      "between": "(khoảng {{low}} đến {{high}})",
+      "noForecast": "Chưa có dự báo {{model}} cho các giờ tới của hồ này.",
+      "showHec": "Hiện đường HEC-HMS",
+      "hecElsewhere": "Bản đang dùng ({{run}}) tính cho {{from}} – {{to}}, không trùng các giờ trên biểu đồ này.",
+      "seeCompare": "Xem phần so sánh bên dưới",
+      "rain": "Mưa, mm",
+      "p10": "Thấp (P10)",
+      "p50": "Giữa (P50)",
+      "p90": "Cao (P90)",
+      "release": "Khuyến nghị xả {{value}} m³/s",
+      "tryOpen": "Thử mức xả khác",
+      "tryClose": "Đóng phần thử",
+      "tryValue": "Mức xả thử: {{value}} m³/s",
+      "levelAfter": "Mực nước sau {{hours}} giờ",
+      "tryMax": "Cao nhất {{level}} m",
+      "tryFailed": "Chưa tính được",
+      "regTitle": "Quy định đang áp dụng",
+      "regMode": "Chế độ vận hành",
+      "minFlow": "Dòng chảy tối thiểu",
+      "position": {
+        "above": "mực nước đang cao hơn",
+        "below": "mực nước đang thấp hơn",
+        "within": "mực nước đang trong khoảng"
+      },
+      "logTitle": "Nhật ký vận hành và cảnh báo",
+      "noLog": "Chưa có bản ghi nào.",
+      "check": "Kiểm tra cảnh báo ngay",
+      "checking": "Đang kiểm tra…",
+      "checked": "Đã kiểm tra hồ {{lake}}: {{state}}.",
+      "log": {
+        "htl": "Mực nước, m",
+        "q_in": "Q đến, m³/s",
+        "q_out": "Q xả, m³/s",
+        "q_recommended": "Khuyến nghị, m³/s",
+        "power_mw": "Công suất, MW",
+        "htl_forecast_max": "Cao nhất dự báo, m",
+        "level": "Mức"
+      },
+      "alertLine": "Kiểm tra lúc {{time}}. Mực nước dự báo cao nhất {{max}} m sau {{hours}} giờ; khuyến nghị xả {{release}} m³/s."
+    },
+    "compare": {
+      "title": "So sánh mô hình thủy văn và học máy",
+      "intro": "Lưu lượng đến hồ theo HEC-HMS đã duyệt và theo các mô hình học máy, đặt cạnh số đo trên cùng một trục giờ.",
+      "period": "Khoảng thời gian",
+      "periodRun": "{{run}}: {{from}} – {{to}}",
+      "periodNow": "3 ngày qua và 24 giờ tới",
+      "lead": "Dự báo trước",
+      "leadHours": "{{hours}} giờ",
+      "noHec": "Hồ này chưa có bản HEC-HMS nào đang dùng nên chỉ so được các mô hình học máy với nhau.",
+      "empty": "Không có số liệu trong khoảng thời gian này.",
+      "alt": "So sánh lưu lượng đến theo từng mô hình và thực đo",
+      "observed": "Thực đo",
+      "combined": "Kết hợp (trung bình)",
+      "range": "Từ mô hình thấp nhất đến cao nhất",
+      "scenarios": "Kịch bản {{hours}} giờ tới, đỉnh lưu lượng (từ {{models}})",
+      "low": "Thấp",
+      "mid": "Trung bình",
+      "high": "Cao",
+      "peakAt": "{{value}} m³/s lúc {{time}}",
+      "scoreTitle": "Độ khớp với thực đo, trên {{hours}} giờ mọi mô hình đều có số",
+      "model": "Mô hình",
+      "peakShift": "Lệch giờ đỉnh, giờ",
+      "origin": {
+        "hydrology": "Mô hình thủy văn, đã duyệt",
+        "live": "Dự báo đã phát",
+        "hindcast": "Dự báo lại, trước {{hours}} giờ"
+      },
+      "noScore": "Chưa đủ giờ có thực đo để chấm điểm.",
+      "readTitle": "Cách đọc kết quả",
+      "note": {
+        "hec": "HEC-HMS dùng mưa thực đo và đã hiệu chỉnh trên chính trận lũ này, nên điểm của nó là độ khớp mô phỏng, không phải độ chính xác dự báo.",
+        "hindcast": "Đường học máy là dự báo lại mùa lũ 2025, dùng mưa thực đo cho các giờ phía trước. Dự báo thật kém hơn vì mưa cũng phải dự báo.",
+        "lstm": "LSTM ở đây là bản kiểm định theo từng hồ, chưa phải bản đang chạy trên máy chủ.",
+        "offset": "Số đo trong bộ dữ liệu học máy ghi lệch {{hours}} giờ so với tệp HEC-HMS; các đường học máy đã được dời cho khớp.",
+        "combined": "Kết hợp là trung bình cộng các mô hình, không phải mô hình riêng. Vùng tô là khoảng giữa mô hình thấp nhất và cao nhất."
+      }
+    },
+    "users": {
+      "search": "Tìm người dùng",
+      "searchHint": "Tên hoặc email",
+      "count": "{{shown}} trên {{total}} tài khoản",
+      "user": "Người dùng",
+      "role": "Vai trò",
+      "roleAria": "Vai trò của {{name}}",
+      "roles": {
+        "user": "Người dùng",
+        "admin": "Quản trị"
+      },
+      "roleChanged": "Đã đổi vai trò của {{name}}.",
+      "status": {
+        "active": "Hoạt động",
+        "banned": "Đã khóa"
+      },
+      "lock": "Khóa",
+      "unlock": "Mở khóa",
+      "lockAria": "Khóa {{name}}",
+      "unlockAria": "Mở khóa {{name}}",
+      "locked": "Đã khóa {{name}}.",
+      "unlocked": "Đã mở khóa {{name}}.",
+      "editAria": "Sửa {{name}}",
+      "editTitle": "Sửa thông tin {{name}}",
+      "name": "Tên",
+      "email": "Email",
+      "phone": "Số điện thoại",
+      "saved": "Đã sửa thông tin {{name}}.",
+      "delete": "Xóa tài khoản",
+      "deleteTitle": "Xóa tài khoản {{name}}?",
+      "deleteBody": "Xóa rồi không lấy lại được. Muốn tạm chặn thì dùng nút Khóa.",
+      "deleted": "Đã xóa tài khoản {{name}}."
+    },
+    "admins": {
+      "account": "Tài khoản",
+      "status": {
+        "active": "Hoạt động",
+        "pending": "Chờ duyệt"
+      },
+      "you": "Tài khoản của bạn",
+      "approveAria": "Duyệt {{name}}",
+      "deleteAria": "Xóa {{name}}",
+      "approved": "Đã duyệt quản trị viên {{name}}.",
+      "deleteTitle": "Xóa quản trị viên {{name}}?",
+      "deleteBody": "Người này sẽ không vào được trang quản trị nữa. Xóa rồi không lấy lại được.",
+      "deleted": "Đã xóa quản trị viên {{name}}.",
+      "addTitle": "Thêm quản trị viên",
+      "username": "Tên đăng nhập",
+      "email": "Email",
+      "password": "Mật khẩu tạm",
+      "add": "Thêm quản trị viên",
+      "added": "Đã thêm quản trị viên {{name}}."
+    },
+    "audit": {
+      "filter": "Lọc theo phần",
+      "group": {
+        "all": "Tất cả",
+        "model": "Dữ liệu mô hình",
+        "observation": "Quan trắc",
+        "community": "Cộng đồng",
+        "accounts": "Tài khoản"
+      },
+      "who": "Người thực hiện",
+      "part": "Phần",
+      "what": "Nội dung",
+      "empty": "Chưa có thao tác nào ở phần này.",
+      "reason": "Lý do: {{reason}}",
+      "type": {
+        "hec_run": "Dữ liệu HEC",
+        "hec_device": "Máy gửi",
+        "post": "Báo cáo ngập",
+        "help": "Cứu trợ",
+        "notification": "Thông báo",
+        "station": "Trạm quan trắc",
+        "lake": "Hồ chứa",
+        "job": "Nguồn số liệu",
+        "user": "Người dùng",
+        "admin": "Quản trị viên",
+        "other": "Khác"
+      },
+      "action": {
+        "hec": {
+          "approve": "Đã duyệt {{name}}.",
+          "approve_use": "Đã duyệt {{name}} và dùng cho hồ {{lake}}.",
+          "reject": "Đã từ chối {{name}}.",
+          "reopen": "Đã đưa {{name}} về chờ duyệt.",
+          "activate": "Đã chuyển hồ {{lake}} sang dùng {{name}}."
+        },
+        "device": {
+          "approve": "Đã cho {{name}} gửi dữ liệu.",
+          "revoke": "Đã khóa {{name}}."
+        },
+        "post": {
+          "approve": "Đã duyệt báo cáo: {{name}}.",
+          "reject": "Đã từ chối báo cáo: {{name}}.",
+          "restore": "Đã đổi lại trạng thái báo cáo: {{name}}.",
+          "update": "Đã sửa báo cáo: {{name}}.",
+          "delete": "Đã xóa báo cáo: {{name}}."
+        },
+        "help": {
+          "approve": "Đã duyệt yêu cầu: {{name}}.",
+          "reject": "Đã từ chối yêu cầu: {{name}}.",
+          "restore": "Đã đổi lại trạng thái yêu cầu: {{name}}."
+        },
+        "station": {
+          "create": "Đã thêm trạm {{name}}.",
+          "update": "Đã sửa trạm {{name}}.",
+          "delete": "Đã xóa trạm {{name}}."
+        },
+        "lake": {
+          "update": "Đã sửa thông số hồ {{name}}.",
+          "seed": "Đã nạp lại thông số hồ từ tệp gốc."
+        },
+        "job": {
+          "run": "Đã chạy ngay: {{name}}."
+        },
+        "notification": {
+          "create": "Đã gửi thông báo: {{name}}."
+        },
+        "user": {
+          "role": "Đã đổi vai trò của {{name}}.",
+          "ban": "Đã khóa {{name}}.",
+          "unban": "Đã mở khóa {{name}}.",
+          "update": "Đã sửa thông tin {{name}}.",
+          "delete": "Đã xóa tài khoản {{name}}."
+        },
+        "admin": {
+          "create": "Đã thêm quản trị viên {{name}}.",
+          "approve": "Đã duyệt quản trị viên {{name}}.",
+          "reopen": "Đã đưa quản trị viên {{name}} về chờ duyệt.",
+          "delete": "Đã xóa quản trị viên {{name}}."
+        },
+        "other": "Thao tác khác: {{name}}."
+      },
+      "field": {
+        "MNC": "mực nước chết",
+        "MNDBT": "mực nước dâng bình thường",
+        "MNGC": "mực nước gia cường",
+        "total_volume": "dung tích",
+        "capacity_mw": "công suất",
+        "max_turbine_flow": "lưu lượng tuabin",
+        "level1": "báo động I",
+        "level2": "báo động II",
+        "level3": "báo động III",
+        "decision_level": "mức cắt lũ",
+        "name": "tên",
+        "email": "email",
+        "phone": "điện thoại",
+        "role": "vai trò",
+        "description": "mô tả",
+        "floodLevel": "mức ngập",
+        "floodTime": "thời điểm",
+        "areaType": "khu vực",
+        "fromAddress": "từ",
+        "toAddress": "đến"
+      }
+    }
   }
 }

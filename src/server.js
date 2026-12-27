@@ -34,6 +34,11 @@ import reservoirAlertRoutes from "./api/routes/reservoirAlert.routes.js";
 import weatherProxyRoutes from "./api/routes/weatherProxy.routes.js";
 import chatbotRoutes from "./api/routes/chatbot.routes.js";
 import hecIngestRoutes from "./api/routes/hecIngest.routes.js";
+import hecDeviceRoutes from "./api/routes/hecDevice.routes.js";
+import hecAdminRoutes from "./api/routes/hecAdmin.routes.js";
+import hecPublicRoutes from "./api/routes/hecPublic.routes.js";
+import adminAuditRoutes from "./api/routes/adminAudit.routes.js";
+import adminSystemRoutes from "./api/routes/adminSystem.routes.js";
 import { logger } from "./api/middlewares/logger.js";
 
 // ⭐ CRON JOB — mặc định LUÔN chạy (máy chủ thật không cần cấu hình gì thêm).
@@ -68,6 +73,7 @@ app.use(cors());
 // API cho plugin HEC đặt TRƯỚC express.json và Clerk: cần nội dung nguyên văn để so SHA-256,
 // và mã truy cập của plugin không phải phiên Clerk.
 app.use("/api/v1/runs", hecIngestRoutes);
+app.use("/api/v1/devices", hecDeviceRoutes);
 app.use(express.json({ limit: '10mb' })); // 10MB cho batch upload forecast
 // Clerk middleware — secret key BẮT BUỘC lấy từ .env (trước đây có giá trị dự
 // phòng ghi cứng trong code → lộ trong git). Thiếu thì dừng ngay để không chạy
@@ -105,9 +111,13 @@ app.use("/api/forecast-rf", forecastRfRoutes);
 app.use("/api/forecast-xgb", forecastXgbRoutes);
 app.use("/api/weather", weatherProxyRoutes);
 app.use("/api/chatbot", chatbotRoutes);
+app.use("/api/hec", hecPublicRoutes);
 
 // Backend Integration Endpoints
 app.use("/api/users", userRoutes);
+app.use("/api/admin", hecAdminRoutes);
+app.use("/api/admin/audit", adminAuditRoutes);
+app.use("/api/admin", adminSystemRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/auth", adminAuthRoutes);
 app.use("/api/posts", floodPostRoutes);
@@ -194,7 +204,7 @@ app.get("/api/reset-rain", adminAuth, async (req, res) => {
 // ⚡ Endpoint: Backfill lịch sử mưa từ Vrain Private API
 import { getRainDetailByDay } from './services/external/vrain.service.js';
 
-app.get("/api/backfill-rain", async (req, res) => {
+app.get("/api/backfill-rain", adminAuth, async (req, res) => {
     try {
         const days = Math.min(Number(req.query.days) || 7, 30);
         console.log(`🔄 [BACKFILL] Lấy lịch sử ${days} ngày từ Vrain Private API...`);
@@ -263,10 +273,11 @@ app.get("/api/backfill-rain", async (req, res) => {
     }
 });
 
-// 🔍 Debug + Backfill: Nhận cookie qua query param ?cookie=...
-app.get("/api/debug-vrain", async (req, res) => {
-    const cookie = req.query.cookie || 'sid=3094d396-3c92-42e7-8954-32ac8675d14a';
-    const orgUid = '1f3402a7-8c40-4517-bf5e-be1f77330056';
+// 🔍 Kiểm tra phiên VRain: dùng cookie trong .env (VRAIN_COOKIE)
+app.get("/api/debug-vrain", adminAuth, async (req, res) => {
+    const cookie = ENV.VRAIN_COOKIE;
+    if (!cookie) return res.status(503).json({ success: false, error: 'Chưa đặt VRAIN_COOKIE trong .env' });
+    const orgUid = ENV.VRAIN_ORG_UID;
     const date = req.query.date || new Date().toISOString().slice(0, 10);
 
     try {
@@ -283,17 +294,17 @@ app.get("/api/debug-vrain", async (req, res) => {
             },
             timeout: 30000
         });
-        res.json({ success: true, cookieUsed: cookie.slice(0, 30) + '...', dataType: typeof r.data, dataKeys: Object.keys(r.data || {}), sample: JSON.stringify(r.data).slice(0, 1000) });
+        res.json({ success: true, dataType: typeof r.data, dataKeys: Object.keys(r.data || {}), sample: JSON.stringify(r.data).slice(0, 1000) });
     } catch (err) {
-        res.json({ success: false, status: err.response?.status, error: err.message, cookieUsed: cookie.slice(0, 30) + '...', responseData: err.response?.data });
+        res.json({ success: false, status: err.response?.status, error: err.message, responseData: err.response?.data });
     }
 });
 
 // ⚡ Endpoint: Re-seed LakeSpec + ZVCurve với ID đúng
-import LakeSpec from './core/entities/LakeSpec.js';
-import ZVCurve from './core/entities/ZVCurve.js';
+import { seedLakeSpecs } from './services/lakeSpecAdmin.service.js';
+import { audit } from './services/audit.service.js';
 
-// Thông số hồ + bảng Z-V-F: nguồn duy nhất src/script/lakeSpecsData.js (theo QĐ 1865/QĐ-TTg ngày 23/12/2019)
+// Thông số hồ + bảng Z-V-F: nguồn duy nhất src/script/lakeSpecsData.js (theo QĐ 2138/QĐ-TTg ngày 06/11/2026)
 import { LAKE_SPECS as LAKE_SPECS_SEED, ZV_CURVES as ZV_CURVES_SEED } from './script/lakeSpecsData.js';
 import { adminAuth } from './api/middlewares/admin.middleware.js';
 
@@ -317,17 +328,9 @@ app.get('/api/seed-lake-specs', adminAuth, async (req, res) => {
             console.log('🗑️ [SEED] Cleaned old OperationLog + ReservoirAlert');
         }
 
-        // Bước 2: Upsert LakeSpec
-        for (const spec of LAKE_SPECS_SEED) {
-            await LakeSpec.findOneAndUpdate({ lake_id: spec.lake_id }, { $set: { ...spec, updated_at: new Date() } }, { upsert: true });
-            results.push(`✅ LakeSpec: ${spec.name} (id=${spec.lake_id})`);
-        }
-
-        // Bước 3: Upsert ZVCurve
-        for (const curve of ZV_CURVES_SEED) {
-            await ZVCurve.findOneAndUpdate({ lake_id: curve.lake_id }, { $set: { ...curve, updated_at: new Date() } }, { upsert: true });
-            results.push(`✅ ZVCurve: ${curve.name} (id=${curve.lake_id})`);
-        }
+        // Bước 2: Upsert LakeSpec + ZVCurve, giữ các trường đã sửa trên trang quản trị
+        results.push(...await seedLakeSpecs(LAKE_SPECS_SEED, ZV_CURVES_SEED));
+        await audit(req, { action: 'lake.seed', target_type: 'lake', target_label: `${LAKE_SPECS_SEED.length} hồ`, after: { clean: doClean } });
 
         console.log('✅ [SEED] Done:', results.length, 'items');
         res.json({ success: true, cleaned: doClean, total: results.length, details: results });
@@ -341,7 +344,7 @@ app.get('/api/seed-lake-specs', adminAuth, async (req, res) => {
 import pcttScraperService from './services/pcttScraper.service.js';
 import inflowLakeHistoryService from './services/inflowLakeHistory.service.js';
 
-app.get('/api/test-scraper', async (req, res) => {
+app.get('/api/test-scraper', adminAuth, async (req, res) => {
     try {
         const data = await pcttScraperService.scrapeAllLakes();
         const summary = {};
@@ -354,10 +357,10 @@ app.get('/api/test-scraper', async (req, res) => {
     }
 });
 
-app.get('/api/test-govapi', async (req, res) => {
+app.get('/api/test-govapi', adminAuth, async (req, res) => {
     try {
         const token = await inflowLakeHistoryService.getToken();
-        res.json({ ok: true, tokenLength: token?.length, tokenPreview: token?.slice(0, 30) + '...' });
+        res.json({ ok: true, tokenLength: token?.length });
     } catch (err) {
         res.status(500).json({ ok: false, error: err.message });
     }

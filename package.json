@@ -27,12 +27,17 @@
     "express": "^5.1.0",
     "express-async-handler": "^1.2.0",
     "express-rate-limit": "^8.2.1",
+    "form-data": "^4.0.6",
     "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.0.0",
     "mongoose": "^9.0.0",
     "multer": "^2.1.0",
     "node-cron": "^4.2.1",
     "playwright": "^1.58.1",
     "puppeteer": "^24.36.1",
     "tough-cookie": "^6.0.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.4.3"
   }
 }

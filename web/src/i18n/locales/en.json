@@ -229,6 +229,29 @@
     "detailExplainTitle": "Detailed Explanation",
     "recFooter1": "Recommendation is calculated based on current reservoir level, water balance, and 12-hour LSTM flow forecast. Please also refer to the reservoir operating procedures per",
     "recFooter2": "before making a discharge decision.",
+    "regTitle": "Per the inter-reservoir regulation",
+    "regFlood": "Flood season",
+    "regDry": "Dry season",
+    "regPeriod": "period",
+    "regTable1": "Table 1 – max normal level",
+    "regTable2": "Table 2 – min flood-reception level",
+    "regTable3": "Table 3 – flood-cut gauge levels",
+    "regFlow": "Inflow: flood arrival / maintain / cut",
+    "regAnnex3": "Annex III – dry-season level band",
+    "regQout": "Required daily mean release",
+    "regAuthority": "Decided by",
+    "regMode": {
+      "lower": "Lower reservoir level",
+      "maintain": "Maintain level",
+      "cut": "Flood cutting",
+      "safety": "Dam safety",
+      "lower_to_pre_flood": "Return to Table 1",
+      "normal": "Normal",
+      "store": "End-of-season storage",
+      "follow_inflow": "Release = inflow",
+      "cooperate": "Cooperative flood reduction",
+      "safety_only": "Dam safety (single reservoir)"
+    },
     "opLogTitle": "AUTOMATIC OPERATION LOG",
     "records": "{{count}} records",
     "checking": "⟳ Checking...",
@@ -574,7 +597,7 @@
       "level1": "Alarm I",
       "level2": "Alarm II",
       "level3": "Alarm III",
-      "decision_level": "Operation decision level (Decision 1865)",
+      "decision_level": "Flood-cut decision level (Decision 2138, Table 3)",
       "location_note": "Location note"
     },
     "unit": {
@@ -599,7 +622,7 @@
       "rainLight": "light rain",
       "rainNone": "no rain",
       "upstream": "Upstream · reservoirs",
-      "upstreamHint": "Hourly measurements at each reservoir; operating mode per Decision 1865 (5 regulated reservoirs).",
+      "upstreamHint": "Hourly measurements at each reservoir; operating mode per the regulation in force at the event time (Decision 1865 before 6 Nov 2026, Decision 2138 from 6 Nov 2026).",
       "flyUpstream": "Fly to the upstream area",
       "qIn": "Inflow",
       "qOut": "Outflow",
@@ -711,5 +734,767 @@
     },
     "forecastButton": "24 h forecast",
     "forecastHint": "Run the next 24 hours from the LSTM inflow forecast: reservoirs → rivers → gauges → flooding"
+  },
+  "admin": {
+    "brand": {
+      "title": "Flood Warning Admin",
+      "basin": "Vu Gia – Thu Bon",
+      "subtitle": "Vu Gia – Thu Bon flood warning"
+    },
+    "shell": {
+      "navLabel": "Admin sections",
+      "openNav": "Open menu",
+      "closeNav": "Close menu",
+      "map2d": "2D map",
+      "map3d": "3D digital map",
+      "logout": "Log out",
+      "switchLang": "VI / EN, switch to Vietnamese",
+      "waiting": "waiting"
+    },
+    "groups": {
+      "overview": "Overview",
+      "model": "Model data",
+      "observation": "Monitoring and forecasts",
+      "community": "Community",
+      "system": "System"
+    },
+    "nav": {
+      "dashboard": "Overview",
+      "operation": "Reservoir operation",
+      "hecReview": "Review HEC data",
+      "hecLibrary": "Approved data library",
+      "hecDevices": "Sending computers",
+      "stations": "Monitoring stations",
+      "lakes": "Reservoirs and parameters",
+      "sources": "Automatic data sources",
+      "reports": "Flood reports",
+      "relief": "Relief requests",
+      "users": "Users",
+      "admins": "Administrators",
+      "audit": "Activity log"
+    },
+    "pages": {
+      "hecReview": "Model results sent by hec_push wait here until they are approved. Only approved sets can be used on the map and elsewhere on the site.",
+      "hecLibrary": "Each reservoir uses one set. When a model is updated and run again, approve the new set and select it here; older sets are kept.",
+      "hecDevices": "Computers running hec_push register themselves and can send right away. A blocked computer cannot send any more; data it already sent is kept.",
+      "stations": "Latest water level and alarm thresholds of each station. Changing a threshold here changes the warnings on the map.",
+      "lakes": "Parameters under Decision 2138/QĐ-TTg of 6 November 2026. All operation and warning calculations read from this table.",
+      "sources": "Jobs the server runs by itself to fetch data and make forecasts. Late or failing sources are listed first.",
+      "relief": "Requests sent from the mobile app. People nearby only see a request after it is approved, so handle these first.",
+      "audit": "Who approved, rejected or changed what, and when. The log is read-only.",
+      "dashboard": "What needs an administrator now, and how the system is doing.",
+      "operation": "Water level, forecast and release advice for each reservoir, checked against Decision 2138/QĐ-TTg.",
+      "reports": "Review reports from the public before they appear on the public map.",
+      "users": "Mobile app accounts. A locked account cannot send reports.",
+      "admins": "People who can open this site. A self-registered account needs approval from another administrator."
+    },
+    "common": {
+      "loading": "Loading…",
+      "empty": "Nothing with this status.",
+      "loadError": "Could not load the data.",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "undo": "Undo",
+      "undone": "Undone.",
+      "undoFailed": "Could not undo. Reload the page to see the current state.",
+      "closeToast": "Close notification",
+      "pagination": "Pages",
+      "range": "{{from}}–{{to}} of {{total}}",
+      "prev": "Previous",
+      "next": "Next",
+      "sending": "Sending…",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "filterStatus": "Filter by status",
+      "time": "Time",
+      "lake": "Reservoir",
+      "state": "Status",
+      "actions": "Actions",
+      "approve": "Approve",
+      "reject": "Reject",
+      "reopen": "Return to pending",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "showTable": "Show table",
+      "showChart": "Show chart",
+      "noMatch": "Nothing matches your search.",
+      "conflict": "Someone else has just changed this item. It has been reloaded; check it and try again.",
+      "invalid": "The values entered are not valid.",
+      "notFound": "This item no longer exists.",
+      "saveError": "Could not save. Try again.",
+      "badNumber": "Enter a number, for example 26.5."
+    },
+    "auth": {
+      "loginTitle": "Admin sign in",
+      "registerTitle": "Admin registration",
+      "username": "Username",
+      "password": "Password",
+      "confirm": "Repeat password",
+      "fullname": "Full name",
+      "email": "Email",
+      "passwordHint": "At least {{min}} characters.",
+      "mismatch": "The two passwords do not match.",
+      "login": "Sign in",
+      "register": "Submit registration",
+      "toRegister": "No account yet? Register",
+      "toLogin": "Already have an account? Sign in",
+      "backToLogin": "Back to sign in",
+      "registered": "Registration sent. You can sign in after an administrator approves it.",
+      "expired": "Your session has expired. Please sign in again.",
+      "loginError": {
+        "wrong": "Wrong username or password.",
+        "pending": "This account is waiting for another administrator's approval.",
+        "tooMany": "Too many attempts. Wait a moment and try again.",
+        "failed": "Could not reach the server. Please try again."
+      },
+      "registerError": {
+        "invalid": "Could not register. The username may already be taken.",
+        "tooMany": "Too many attempts. Wait a moment and try again.",
+        "failed": "Could not send the registration. Please try again."
+      }
+    },
+    "chart": {
+      "hint": "Hover, tap or use the arrow keys on the chart to read values.",
+      "now": "Now"
+    },
+    "hec": {
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "using": "In use",
+        "rejected": "Rejected"
+      },
+      "listLabel": "Data sets",
+      "listLine": "{{lake}} reservoir, peak {{peak}} m³/s",
+      "noLake": "not identified",
+      "sentAt": "Sent {{time}}",
+      "toLook": "{{count}} to check",
+      "allOk": "All {{count}} checks passed",
+      "noObservedShort": "No observations",
+      "origin": "Project {{project}}, {{engine}}",
+      "chartTitle": "Inflow at {{location}}, m³/s",
+      "chartAlt": "Modelled and observed inflow of {{run}}",
+      "tableLabel": "Hourly flow",
+      "model": "Model",
+      "observed": "Observed",
+      "peaks": "Modelled peak {{model}} at {{modelAt}}. Observed peak {{observed}} at {{observedAt}}.",
+      "download": "Download Excel",
+      "downloaded": "Downloaded {{run}}.",
+      "checksTitle": "Automatic checks",
+      "criterion": "Criterion",
+      "result": "Result",
+      "threshold": "Threshold",
+      "rating": "Rating",
+      "check": {
+        "nse": "NSE",
+        "volume_bias_pct": "Volume bias",
+        "peak_bias_pct": "Peak bias",
+        "peak_time_hours": "Peak timing",
+        "shift_hours": "Shift of the whole series",
+        "missing_pct": "Missing observations"
+      },
+      "rule": {
+        "nse": "Pass from {{ok}}; check from {{look}}",
+        "band": "Within ±{{ok}}%; check up to ±{{look}}%",
+        "peakTime": "No more than {{hours}} hours off",
+        "shift": "Under {{hours}} hours; 7 hours suggests a time zone error",
+        "missing": "Under {{percent}}%"
+      },
+      "grade": {
+        "ok": "Pass",
+        "look": "Check",
+        "fail": "Fail"
+      },
+      "early": "{{hours}} hours early",
+      "late": "{{hours}} hours late",
+      "onTime": "On time",
+      "hours": "{{hours}} hours",
+      "noObserved": "This set has no observed series, so it cannot be scored. Look at the chart before approving.",
+      "advice": "This set fails at least one check. Consider rejecting it and recalibrating the model first.",
+      "period": "Simulation period",
+      "fromTo": "{{from}} to {{to}}",
+      "executed": "Model run at",
+      "sentFrom": "Sent from",
+      "size": "Size",
+      "sizeValue": "{{series}} series, {{values}} values",
+      "lake": "Use for reservoir",
+      "pickLake": "Choose a reservoir",
+      "location": "Model location",
+      "note": "Note",
+      "noteHint": "Required when rejecting",
+      "needLake": "Choose the reservoir for this set.",
+      "needNote": "Give a reason so the sender knows what to fix.",
+      "approveUse": "Approve and use",
+      "approveOnly": "Approve only",
+      "reject": "Reject",
+      "state": {
+        "approved": "Approved, not in use.",
+        "using": "In use for {{lake}} reservoir.",
+        "rejected": "Rejected."
+      },
+      "reviewedBy": "Handled by {{name}} at {{time}}.",
+      "noteWas": "Note: {{note}}",
+      "done": {
+        "use": "{{run}} approved and in use for {{lake}} reservoir.",
+        "approve": "{{run}} approved.",
+        "reject": "{{run}} rejected: {{note}}",
+        "reopen": "{{run}} returned to pending."
+      }
+    },
+    "library": {
+      "search": "Find a reservoir",
+      "searchHint": "Reservoir name",
+      "coverage": "{{count}} of {{total}} reservoirs have a version in use",
+      "empty": "No data set has been approved yet.",
+      "current": "Version in use",
+      "noneActive": "Approved versions, none chosen",
+      "count": "Versions",
+      "open": "Versions",
+      "viewing": "Viewing",
+      "openAria": "Show versions for {{lake}} reservoir",
+      "versionsOf": "Approved versions for {{lake}} reservoir",
+      "versionInfo": "Run {{time}}, NSE {{nse}}. Approved by {{name}} at {{at}}.",
+      "use": "Use this version",
+      "revoke": "Withdraw approval",
+      "compare": "Compare with ML",
+      "nowUsing": "{{lake}} reservoir now uses {{run}}.",
+      "revoked": "Approval of {{run}} withdrawn.",
+      "missingTitle": "{{count}} reservoirs without model data",
+      "missingText": "{{lakes}}. A reservoir appears in the table above once its first set is approved."
+    },
+    "devices": {
+      "quotaTitle": "{{hours}}-hour quota",
+      "values": "Values received",
+      "runs": "Runs received",
+      "quotaNote": "The quota applies to each computer. Showing {{name}}, which sent the most.",
+      "empty": "No computer has registered. Install hec_push on the HEC-HMS computer to start.",
+      "machine": "Computer",
+      "manual": "Uses a manually issued token; remove it from the server settings to stop",
+      "status": {
+        "approved": "Allowed",
+        "pending": "Pending",
+        "revoked": "Locked"
+      },
+      "ip": "Last IP address",
+      "lastSeen": "Last connected",
+      "sent": "Runs sent",
+      "approve": "Approve",
+      "unlock": "Unlock",
+      "revoke": "Lock",
+      "approveAria": "Allow {{name}} to send data",
+      "revokeAria": "Lock {{name}}",
+      "approved": "{{name}} can send data.",
+      "revoked": "{{name}} locked.",
+      "note": "A new computer with the same name or IP as a locked one waits for approval, so a locked computer cannot reinstall and carry on."
+    },
+    "community": {
+      "noLocation": "The sender did not pin a location",
+      "mapAlt": "Map, pinned at {{at}}",
+      "noPhoto": "No photo attached",
+      "photoAlt": "Photo {{index}} of {{total}} from the sender",
+      "reason": "Reason for rejection",
+      "reasonHint": "Required when rejecting; the sender will see it",
+      "needReason": "Give a reason.",
+      "reasonWas": "Reason: {{reason}}",
+      "approved": "Approved: {{place}}.",
+      "rejected": "Rejected: {{place}}. Reason: {{reason}}",
+      "reopened": "Returned to pending: {{place}}."
+    },
+    "posts": {
+      "list": "Reports",
+      "type": "Report type",
+      "allTypes": "All types",
+      "level": "Flood depth",
+      "levelCm": "Flood depth, cm",
+      "ai": "AI reading from photo",
+      "aiNone": "Not measured",
+      "aiUnclear": "Unclear",
+      "aiValue": "{{level}}, confidence {{score}}%",
+      "area": "Area",
+      "areaType": {
+        "0": "Indoors",
+        "1": "On the street",
+        "2": "Elsewhere"
+      },
+      "from": "From",
+      "to": "To",
+      "landslide": "Landslide status",
+      "landslideType": {
+        "0": "At risk",
+        "1": "Has occurred"
+      },
+      "startTime": "Started at",
+      "endTime": "Ended at",
+      "sentAt": "Sent at",
+      "sender": "Sender",
+      "anonymous": "Anonymous, from the website",
+      "description": "Description",
+      "noDescription": "None",
+      "province": "Province or city",
+      "district": "District",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "badPoint": "The point must be in Viet Nam.",
+      "edit": "Edit",
+      "editTitle": "Edit report",
+      "saved": "Report updated.",
+      "deleteTitle": "Delete this report?",
+      "deleteBody": "{{place}}. This cannot be undone.",
+      "deleted": "Report deleted: {{place}}.",
+      "state": {
+        "approved": "Shown on the public map.",
+        "rejected": "Not shown on the map."
+      }
+    },
+    "relief": {
+      "list": "Requests",
+      "content": "Request",
+      "sender": "Sender",
+      "phone": "Phone",
+      "noPhone": "No number on the account",
+      "noW3w": "None",
+      "sentAt": "Sent at",
+      "state": {
+        "approved": "People nearby can see this request.",
+        "rejected": "Not shown to others."
+      }
+    },
+    "stations": {
+      "filter": "Filter by river",
+      "group": {
+        "all": "All",
+        "vuGia": "Vu Gia",
+        "thuBon": "Thu Bon",
+        "camLe": "Cam Le",
+        "missing": "No data"
+      },
+      "station": "Station",
+      "river": "River, place",
+      "level": "Level, m",
+      "thresholds": "Alarm I / II / III, m",
+      "decision": "Flood cut level, m",
+      "noData": "No data yet",
+      "empty": "No stations in this group.",
+      "edit": "Edit thresholds",
+      "editAria": "Edit thresholds of {{name}} station",
+      "editTitle": "Alarm thresholds of {{name}} station, m",
+      "level1": "Alarm I",
+      "level2": "Alarm II",
+      "level3": "Alarm III",
+      "order": "Thresholds must increase: I below II, II below III.",
+      "save": "Save thresholds",
+      "saved": "Alarm thresholds of {{name}} station updated.",
+      "note": "Thresholds edited here are kept when the server syncs data from Da Nang PCTT."
+    },
+    "lakes": {
+      "searchHint": "Reservoir or river name",
+      "column": {
+        "MNC": "Dead level, m",
+        "MNDBT": "Normal level, m",
+        "MNGC": "Surcharge level, m",
+        "total_volume": "Capacity, million m³",
+        "capacity_mw": "Power, MW"
+      },
+      "field": {
+        "MNC": "Dead water level, m",
+        "MNDBT": "Normal water level, m",
+        "MNGC": "Surcharge water level, m",
+        "total_volume": "Total capacity, million m³",
+        "capacity_mw": "Installed power, MW",
+        "max_turbine_flow": "Maximum turbine flow, m³/s"
+      },
+      "zv": "Z–V curve",
+      "zvYes": "Available",
+      "zvNo": "Missing",
+      "editTitle": "Edit {{name}} reservoir",
+      "editAria": "Edit {{name}} reservoir",
+      "save": "Save",
+      "saved": "{{name}} reservoir updated.",
+      "order": "Levels must follow: dead ≤ normal ≤ surcharge.",
+      "crest": "The surcharge level cannot exceed the dam crest ({{crest}} m).",
+      "negative": "Values cannot be negative."
+    },
+    "sources": {
+      "source": "Source",
+      "schedule": "Schedule",
+      "last": "Last run",
+      "condition": "Status",
+      "rows": "{{rows}} rows",
+      "atMinute": "Minute {{minute}} of each hour",
+      "atMinutes": "Minutes {{minutes}} of each hour",
+      "everyMinutes": "Every {{minutes}} minutes",
+      "status": {
+        "ok": "Normal",
+        "empty": "No data",
+        "error": "Error",
+        "late": "Late",
+        "never": "Never run",
+        "running": "Running"
+      },
+      "run": "Run now",
+      "runAria": "Run {{name}} now",
+      "started": "Started: {{name}}.",
+      "schedulerOff": "The schedule is off on this server, so sources only run when you press “Run now”.",
+      "job": {
+        "rainRealtime": {
+          "name": "Current rain at VRain stations",
+          "note": "Rain map and hourly rain"
+        },
+        "rainHistory": {
+          "name": "VRain rain history",
+          "note": "Recalculates hourly rain at each station"
+        },
+        "rainLakeHistory": {
+          "name": "Average rain over reservoir basins",
+          "note": "Interpolated from rain stations"
+        },
+        "inflowLake": {
+          "name": "Reservoir operation data",
+          "note": "Level, inflow, release"
+        },
+        "inflowLakeHistory": {
+          "name": "Reservoir operation history",
+          "note": "Used by charts and forecast models"
+        },
+        "pcttHydro": {
+          "name": "River levels from Da Nang PCTT",
+          "note": "Gauges on the Vu Gia, Thu Bon and Cam Le"
+        },
+        "autoStations": {
+          "name": "Automatic level stations",
+          "note": "Da Nang rain and flood map"
+        },
+        "lstmForecast": {
+          "name": "LSTM forecast",
+          "note": "Reservoir inflow, with P10–P90 range"
+        },
+        "xgbForecast": {
+          "name": "XGBoost forecast",
+          "note": "Reservoir inflow, with P10–P90 range"
+        },
+        "rfForecast": {
+          "name": "Random Forest forecast",
+          "note": "Reservoir inflow"
+        },
+        "floodAlert": {
+          "name": "Reservoir alert check",
+          "note": "Notifies when the level rises"
+        },
+        "proximityAlert": {
+          "name": "Nearby user alerts",
+          "note": "Flooding or very heavy rain near the user"
+        }
+      }
+    },
+    "overview": {
+      "reload": "Reload",
+      "reloaded": "Reloading.",
+      "todoTitle": "Waiting for you",
+      "todo": {
+        "hec": {
+          "label": "HEC-HMS data sets to review",
+          "note": "Not used on the website until approved",
+          "open": "Review data"
+        },
+        "posts": {
+          "label": "Flood reports to review",
+          "note": "Sent by the public from the website and app",
+          "open": "See reports"
+        },
+        "help": {
+          "label": "Relief requests to review",
+          "note": "People nearby see them once approved",
+          "open": "See requests"
+        },
+        "admins": {
+          "label": "Self-registered administrators",
+          "note": "Cannot sign in until approved",
+          "open": "See accounts"
+        }
+      },
+      "lakesTitle": "Reservoir levels, m",
+      "outOf": "of {{level}}",
+      "lakesNote": "Bars show the level between dead level and normal level.",
+      "seeAll": "See all",
+      "lastRun": "Ran at {{time}}",
+      "postsTitle": "Flood reports by status",
+      "usersTitle": "New users",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year"
+    },
+    "operation": {
+      "model": "Forecast model",
+      "level": "Reservoir level",
+      "levelAt": "Level at {{time}}",
+      "state": {
+        "normal": "Normal",
+        "low": "Low",
+        "watch": "Watch",
+        "warning": "Warning",
+        "danger": "Emergency"
+      },
+      "mark": {
+        "MNGC": "{{level}} m, surcharge",
+        "MNDBT": "{{level}} m, normal",
+        "MNC": "{{level}} m, dead"
+      },
+      "reservoirAlt": "Reservoir section: level {{level}} m, normal level {{normal}} m",
+      "noSpec": "No specifications for this reservoir.",
+      "inflow": "Inflow",
+      "outflow": "Release",
+      "spec": {
+        "totalVol": "Capacity, million m³",
+        "capacity": "Power, MW",
+        "maxTurbineFlow": "Max turbine flow, m³/s",
+        "turbines": "Turbines"
+      },
+      "forecastTitle": "Inflow over the next 12 hours, m³/s",
+      "forecastAlt": "Observed inflow and {{model}} forecast",
+      "observedIn": "Observed inflow",
+      "observedOut": "Release",
+      "forecastBy": "{{model}} forecast",
+      "band": "P10–P90 range",
+      "firstHour": "From {{time}}: {{value}} m³/s",
+      "between": "({{low}} to {{high}})",
+      "noForecast": "No {{model}} forecast for this reservoir's next hours.",
+      "showHec": "Show HEC-HMS line",
+      "hecElsewhere": "The version in use ({{run}}) covers {{from}} – {{to}}, outside this chart.",
+      "seeCompare": "See the comparison below",
+      "rain": "Rain, mm",
+      "p10": "Low (P10)",
+      "p50": "Middle (P50)",
+      "p90": "High (P90)",
+      "release": "Recommended release {{value}} m³/s",
+      "tryOpen": "Try another release",
+      "tryClose": "Close",
+      "tryValue": "Trial release: {{value}} m³/s",
+      "levelAfter": "Level after {{hours}} hours",
+      "tryMax": "Highest {{level}} m",
+      "tryFailed": "Not available",
+      "regTitle": "Rules in force",
+      "regMode": "Operating mode",
+      "minFlow": "Minimum flow",
+      "position": {
+        "above": "level is above",
+        "below": "level is below",
+        "within": "level is within"
+      },
+      "logTitle": "Operation and alert log",
+      "noLog": "No records yet.",
+      "check": "Check alerts now",
+      "checking": "Checking…",
+      "checked": "{{lake}} reservoir checked: {{state}}.",
+      "log": {
+        "htl": "Level, m",
+        "q_in": "Inflow, m³/s",
+        "q_out": "Release, m³/s",
+        "q_recommended": "Advised, m³/s",
+        "power_mw": "Power, MW",
+        "htl_forecast_max": "Forecast high, m",
+        "level": "Status"
+      },
+      "alertLine": "Checked at {{time}}. Forecast high {{max}} m in {{hours}} hours; advised release {{release}} m³/s."
+    },
+    "compare": {
+      "title": "Hydrological and machine-learning models compared",
+      "intro": "Reservoir inflow from the approved HEC-HMS run and from the machine-learning models, next to observations on one time axis.",
+      "period": "Period",
+      "periodRun": "{{run}}: {{from}} – {{to}}",
+      "periodNow": "Past 3 days and next 24 hours",
+      "lead": "Lead time",
+      "leadHours": "{{hours}} hours",
+      "noHec": "This reservoir has no HEC-HMS version in use, so only the machine-learning models are compared.",
+      "empty": "No data in this period.",
+      "alt": "Inflow by model and observed",
+      "observed": "Observed",
+      "combined": "Combined (mean)",
+      "range": "Lowest to highest model",
+      "scenarios": "Scenarios for the next {{hours}} hours, peak inflow (from {{models}})",
+      "low": "Low",
+      "mid": "Middle",
+      "high": "High",
+      "peakAt": "{{value}} m³/s at {{time}}",
+      "scoreTitle": "Fit to observations, over {{hours}} hours covered by every model",
+      "model": "Model",
+      "peakShift": "Peak timing, hours",
+      "origin": {
+        "hydrology": "Hydrological model, approved",
+        "live": "Issued forecast",
+        "hindcast": "Hindcast, {{hours}} hours ahead"
+      },
+      "noScore": "Not enough observed hours to score.",
+      "readTitle": "How to read this",
+      "note": {
+        "hec": "HEC-HMS uses observed rain and was calibrated on this same flood, so its score is simulation fit, not forecast skill.",
+        "hindcast": "Machine-learning lines are hindcasts of the 2025 flood season using observed rain ahead. Real forecasts are worse because rain must be forecast too.",
+        "lstm": "LSTM here is the per-reservoir test version, not the one running on the server.",
+        "offset": "Observations in the machine-learning dataset are {{hours}} hours off the HEC-HMS file; the machine-learning lines were shifted to match.",
+        "combined": "Combined is the plain mean of the models, not a separate model. The shaded area runs from the lowest to the highest."
+      }
+    },
+    "users": {
+      "search": "Find a user",
+      "searchHint": "Name or email",
+      "count": "{{shown}} of {{total}} accounts",
+      "user": "User",
+      "role": "Role",
+      "roleAria": "Role of {{name}}",
+      "roles": {
+        "user": "User",
+        "admin": "Administrator"
+      },
+      "roleChanged": "Role of {{name}} changed.",
+      "status": {
+        "active": "Active",
+        "banned": "Locked"
+      },
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "lockAria": "Lock {{name}}",
+      "unlockAria": "Unlock {{name}}",
+      "locked": "{{name}} locked.",
+      "unlocked": "{{name}} unlocked.",
+      "editAria": "Edit {{name}}",
+      "editTitle": "Edit {{name}}",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone number",
+      "saved": "{{name}} updated.",
+      "delete": "Delete account",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "This cannot be undone. To block the account for now, use Lock.",
+      "deleted": "{{name}} deleted."
+    },
+    "admins": {
+      "account": "Account",
+      "status": {
+        "active": "Active",
+        "pending": "Pending"
+      },
+      "you": "Your account",
+      "approveAria": "Approve {{name}}",
+      "deleteAria": "Delete {{name}}",
+      "approved": "Administrator {{name}} approved.",
+      "deleteTitle": "Delete administrator {{name}}?",
+      "deleteBody": "They will lose access to this site. This cannot be undone.",
+      "deleted": "Administrator {{name}} deleted.",
+      "addTitle": "Add an administrator",
+      "username": "Username",
+      "email": "Email",
+      "password": "Temporary password",
+      "add": "Add administrator",
+      "added": "Administrator {{name}} added."
+    },
+    "audit": {
+      "filter": "Filter by section",
+      "group": {
+        "all": "All",
+        "model": "Model data",
+        "observation": "Monitoring",
+        "community": "Community",
+        "accounts": "Accounts"
+      },
+      "who": "Who",
+      "part": "Section",
+      "what": "What",
+      "empty": "Nothing here yet.",
+      "reason": "Reason: {{reason}}",
+      "type": {
+        "hec_run": "HEC data",
+        "hec_device": "Computers",
+        "post": "Flood reports",
+        "help": "Relief",
+        "notification": "Notifications",
+        "station": "Stations",
+        "lake": "Reservoirs",
+        "job": "Data sources",
+        "user": "Users",
+        "admin": "Administrators",
+        "other": "Other"
+      },
+      "action": {
+        "hec": {
+          "approve": "Approved {{name}}.",
+          "approve_use": "Approved {{name}} and put it in use for {{lake}} reservoir.",
+          "reject": "Rejected {{name}}.",
+          "reopen": "Returned {{name}} to pending.",
+          "activate": "Switched {{lake}} reservoir to {{name}}."
+        },
+        "device": {
+          "approve": "Allowed {{name}} to send data.",
+          "revoke": "Locked {{name}}."
+        },
+        "post": {
+          "approve": "Approved report: {{name}}.",
+          "reject": "Rejected report: {{name}}.",
+          "restore": "Restored report status: {{name}}.",
+          "update": "Edited report: {{name}}.",
+          "delete": "Deleted report: {{name}}."
+        },
+        "help": {
+          "approve": "Approved request: {{name}}.",
+          "reject": "Rejected request: {{name}}.",
+          "restore": "Restored request status: {{name}}."
+        },
+        "station": {
+          "create": "Added {{name}} station.",
+          "update": "Edited {{name}} station.",
+          "delete": "Deleted {{name}} station."
+        },
+        "lake": {
+          "update": "Edited {{name}} reservoir.",
+          "seed": "Reloaded reservoir data from the source file."
+        },
+        "job": {
+          "run": "Ran now: {{name}}."
+        },
+        "notification": {
+          "create": "Sent notification: {{name}}."
+        },
+        "user": {
+          "role": "Changed role of {{name}}.",
+          "ban": "Locked {{name}}.",
+          "unban": "Unlocked {{name}}.",
+          "update": "Edited {{name}}.",
+          "delete": "Deleted {{name}}."
+        },
+        "admin": {
+          "create": "Added administrator {{name}}.",
+          "approve": "Approved administrator {{name}}.",
+          "reopen": "Returned administrator {{name}} to pending.",
+          "delete": "Deleted administrator {{name}}."
+        },
+        "other": "Other action: {{name}}."
+      },
+      "field": {
+        "MNC": "dead level",
+        "MNDBT": "normal level",
+        "MNGC": "surcharge level",
+        "total_volume": "capacity",
+        "capacity_mw": "power",
+        "max_turbine_flow": "turbine flow",
+        "level1": "alarm I",
+        "level2": "alarm II",
+        "level3": "alarm III",
+        "decision_level": "flood cut level",
+        "name": "name",
+        "email": "email",
+        "phone": "phone",
+        "role": "role",
+        "description": "description",
+        "floodLevel": "flood depth",
+        "floodTime": "time",
+        "areaType": "area",
+        "fromAddress": "from",
+        "toAddress": "to"
+      }
+    }
   }
 }

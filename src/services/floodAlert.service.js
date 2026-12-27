@@ -247,7 +247,9 @@ export async function runFloodAlertCheck() {
 
         console.log(`📊 [FloodAlert] Done ${((Date.now()-t0)/1000).toFixed(1)}s | ` +
             `🔴 danger=${danger} 🟡 warning=${warning} 🔵 watch=${watch} ✅ normal=${normal}\n`);
+        return { rows: results.length };
     } catch (err) {
         console.error(`❌ [FloodAlert] FAILED: ${err.message}`);
+        throw err;
     }
 }

@@ -3,19 +3,17 @@ import mongoose from "mongoose";
 import HecRun from "../core/entities/HecRun.js";
 import HecSeries from "../core/entities/HecSeries.js";
 import HecChunk from "../core/entities/HecChunk.js";
+import { HecError } from "./hec/error.js";
+import { checkQuota, ownerFilter } from "./hec/device.service.js";
+import { suggestLake } from "./hec/lakes.js";
+import { checkRun } from "./hec/checks.js";
+
+export { HecError };
 
 const MAX_VALUES = 1_000_000;           // tổng số giá trị của một lần chạy
 const MAX_SERIES = 2_000;
 const MAX_VALUES_PER_CHUNK = 100_000;
 const TRANSPORT_KEYS = ["payload_sha256", "chunk_count", "values_per_chunk"];
-
-/** Lỗi trả về cho plugin. Plugin gửi lại khi gặp 409; các mã 4xx khác ở đây là bị từ chối. */
-export class HecError extends Error {
-    constructor(status, message) {
-        super(message);
-        this.status = status;
-    }
-}
 
 // ---------------------------------------------------------------- JSON giữ nguyên cách viết số
 // Plugin băm JSON do Python tạo ra (12.0, 1e-05). JSON.parse rồi stringify sẽ thành 12 và 0.00001 nên
@@ -105,14 +103,19 @@ const findRun = async id => {
     return run;
 };
 
-export const createRun = async (text, source) => {
+/** owner: { source: tên máy, device_id: null nếu dùng mã cấp tay } */
+export const createRun = async (text, owner) => {
     const head = toPlain(parseRaw(text));
     validateHead(head);
 
     const key = { payload_sha256: head.payload_sha256 };
+    const value_count = head.series.reduce((a, s) => a + s.count, 0);
+    // Gửi lại lần chạy đã có thì không tính thêm vào hạn mức
+    if (!await HecRun.exists(key)) await checkQuota(owner, value_count);
     const fields = {
         status: "uploading",
-        source,
+        source: owner.source,
+        device_id: owner.device_id ?? null,
         engine: head.engine,
         engine_version: head.engine_version,
         project: head.project,
@@ -123,13 +126,14 @@ export const createRun = async (text, source) => {
         // Đổi thành mảng vì tên vị trí có thể chứa dấu chấm, không hợp làm khóa trong MongoDB
         locations: Object.entries(head.summary?.locations ?? {}).map(([name, s]) => ({ ...s, name })),
         series_count: head.series.length,
+        value_count,
         head_raw: text,
         chunk_count: head.chunk_count,
         values_per_chunk: head.values_per_chunk,
     };
     let run;
     try {
-        run = await HecRun.findOneAndUpdate(key, { $setOnInsert: fields }, { upsert: true, returnDocument: "after" }).lean();
+        run = await HecRun.findOneAndUpdate(key, { $setOnInsert: { ...fields, review_status: "pending", is_active: false, ...suggestLake(head.run_name, head.series) } }, { upsert: true, returnDocument: "after" }).lean();
     } catch (err) {
         if (err.code !== 11000) throw err;      // hai yêu cầu giống nhau tới cùng lúc
         run = await HecRun.findOne(key).lean();
@@ -172,13 +176,22 @@ export const completeRun = async id => {
         const { start, ...rest } = toPlain(s);
         return HecSeries.replaceOne({ run_id: run._id, index }, { ...rest, run_id: run._id, index, start: new Date(start) }, { upsert: true });
     }));
+    // Chấm tự động chỉ để gợi ý: hỏng thì vẫn nhận số liệu, trang quản trị sẽ chấm lại khi mở
+    let checks;
+    try {
+        checks = checkRun(toPlain(payload.series));
+    } catch (err) {
+        console.error("❌ [HEC] Chấm tự động:", err.message);
+    }
     // Đánh dấu xong sau cùng: nơi đọc chỉ lấy lần chạy 'complete' nên không thấy số liệu dở dang
-    await HecRun.updateOne({ _id: run._id }, { $set: { status: "complete", completed_at: new Date() }, $unset: { head_raw: 1 } });
+    await HecRun.updateOne({ _id: run._id }, { $set: { status: "complete", completed_at: new Date(), ...(checks && { checks }) }, $unset: { head_raw: 1 } });
     await HecChunk.deleteMany({ run_id: run._id });
     console.log(`✅ [HEC] Nhận xong ${run.engine} "${run.run_name}" từ ${run.source}: ${payload.series.length} chuỗi`);
 };
 
-export const listRuns = async () => {
-    const runs = await HecRun.find({}, { head_raw: 0 }).sort({ createdAt: -1 }).limit(50).lean();
+/** Các lần chạy của chính máy đang hỏi. Không kèm phần duyệt: đó là việc nội bộ của trang quản trị. */
+export const listRuns = async owner => {
+    const hidden = { head_raw: 0, checks: 0, review_status: 0, review_note: 0, reviewed_by: 0, reviewed_at: 0, is_active: 0, lake_id: 0, lake_location: 0, device_id: 0 };
+    const runs = await HecRun.find(ownerFilter(owner), hidden).sort({ createdAt: -1 }).limit(50).lean();
     return runs.map(({ _id, ...run }) => ({ run_id: String(_id), ...run }));
 };

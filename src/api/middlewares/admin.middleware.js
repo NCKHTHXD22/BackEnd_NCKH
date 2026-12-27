@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { ENV } from "../config/env.js";
 import { adminRepo } from "../../infrastructure/repositories/admin.repo.js";
+import { auditFallback } from "../../services/audit.service.js";
 
 export const adminAuth = async (req, res, next) => {
     try {
@@ -13,8 +14,10 @@ export const adminAuth = async (req, res, next) => {
 
         const admin = await adminRepo.findOne({ _id: payload.adminId });
         if (!admin) return res.status(403).json({ error: "Admin not found" });
+        if (admin.status === "pending") return res.status(403).json({ error: "Tài khoản đang chờ duyệt" });
 
         req.admin = admin;
+        auditFallback(req, res);
         next();
     } catch (err) {
         console.error("adminAuth error:", err.message);

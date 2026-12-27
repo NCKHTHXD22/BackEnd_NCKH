@@ -1,54 +1,72 @@
 import axiosClient from "./axiosClient";
-import axios from "axios"; // để gọi API ngoài hệ thống
+
+const data = (request) => request.then((res) => res.data);
+const get = (url, params) => data(axiosClient.get(url, { params }));
+const post = (url, body) => data(axiosClient.post(url, body));
+const put = (url, body) => data(axiosClient.put(url, body));
+const patch = (url, body) => data(axiosClient.patch(url, body));
+const remove = (url) => data(axiosClient.delete(url));
 
 const adminApi = {
-  // Auth
-  login: (data) => axiosClient.post("/admin/auth/login", data).then(res => res.data),
+  // Đăng nhập
+  login: (body) => post("/admin/auth/login", body),
 
-  // Posts
-  getPendingPosts: () =>
-    axiosClient.get("/admin/posts/pending").then((res) => res.data),
+  // Tổng quan
+  overview: () => get("/admin/overview"),
+  waiting: () => get("/admin/waiting"),
 
-  approvePost: (id) =>
-    axiosClient.patch(`/admin/posts/${id}/approve`).then((res) => res.data),
+  // Dữ liệu mô hình HEC-HMS. Mọi thay đổi kèm updatedAt lúc đọc; người khác đã sửa trước thì máy chủ trả 409.
+  hecRuns: (params) => get("/admin/hec-runs", params),
+  hecRun: (id) => get(`/admin/hec-runs/${id}`),
+  hecSeries: (id, params) => get(`/admin/hec-runs/${id}/series`, params).then((r) => r.series),
+  reviewHecRun: (id, body) => patch(`/admin/hec-runs/${id}/review`, body),
+  activateHecRun: (id, updatedAt) => patch(`/admin/hec-runs/${id}/activate`, { updatedAt }),
+  exportHecRun: (id) => axiosClient.get(`/admin/hec-runs/${id}/export`, { responseType: "blob", timeout: 0 }),
+  hecLibrary: () => get("/admin/hec-library"),
+  hecDevices: () => get("/admin/hec-devices"),
+  approveDevice: (id) => post(`/admin/hec-devices/${id}/approve`),
+  revokeDevice: (id) => post(`/admin/hec-devices/${id}/revoke`),
+  compareInflow: (params) => get("/admin/inflow-compare", params),
 
-  rejectPost: (id, reason) =>
-    axiosClient.patch(`/admin/posts/${id}/reject`, { reason }).then((res) => res.data),
+  // Quan trắc
+  updateStation: (id, body) => put(`/water-level/${id}`, body),
+  lakeSpecs: () => get("/admin/lake-specs").then((r) => r.items),
+  updateLakeSpec: (id, body) => put(`/admin/lake-specs/${id}`, body),
+  jobs: () => get("/admin/jobs"),
+  runJob: (name) => post(`/admin/jobs/${name}/run`),
+  checkAlerts: () => post("/reservoir-alerts/check"),
 
-  getApprovedPosts: () =>
-    axiosClient.get("/admin/posts/approved").then((res) => res.data),  // ✅ sửa lại
+  // Báo cáo ngập
+  posts: (params) => get("/admin/posts", params),
+  approvePost: (id) => patch(`/admin/posts/${id}/approve`),
+  rejectPost: (id, reason) => patch(`/admin/posts/${id}/reject`, { reason }),
+  restorePost: (id, state) => patch(`/admin/posts/${id}/restore`, state),
+  updatePost: (id, body) => put(`/admin/posts/${id}`, body),
+  deletePost: (id) => remove(`/admin/posts/${id}`),
 
-  getRejectedPosts: () =>
-    axiosClient.get("/admin/posts/rejected").then((res) => res.data),  // ✅ sửa lại
+  // Yêu cầu cứu trợ
+  helps: (params) => get("/admin/help", params),
+  approveHelp: (id) => patch(`/help/${id}/approve`),
+  rejectHelp: (id, reason) => patch(`/help/${id}/reject`, { reason }),
+  restoreHelp: (id, state) => patch(`/help/${id}/restore`, state),
 
-  updatePost: (id, body) =>
-    axiosClient.put(`/admin/posts/${id}`, body).then((res) => res.data),
-  deletePost: (id) =>
-    axiosClient.delete(`/admin/posts/${id}`).then((res) => res.data),
+  // Người dùng
+  getUsers: () => get("/admin/users"),
+  changeUserRole: (id, role) => patch(`/admin/users/${id}/role`, { role }),
+  banUser: (id) => patch(`/admin/users/${id}/ban`),
+  unbanUser: (id) => patch(`/admin/users/${id}/unban`),
+  updateUser: (id, body) => put(`/admin/users/${id}`, body),
+  deleteUser: (id) => remove(`/admin/users/${id}`),
 
-  // Users
-  getUsers: () => axiosClient.get("/admin/users").then(res => res.data),
-  getUserStats: () => axiosClient.get("/admin/users/stats").then(res => res.data),
-  changeUserRole: (id, body) =>
-    axiosClient.patch(`/admin/users/${id}/role`, body).then(res => res.data),
-  banUser: (id) => axiosClient.patch(`/admin/users/${id}/ban`).then(res => res.data),
-  unbanUser: (id) => axiosClient.patch(`/admin/users/${id}/unban`).then(res => res.data),
-  updateUser: (id, body) =>
-    axiosClient.put(`/admin/users/${id}`, body).then((res) => res.data),
-  deleteUser: (id) =>
-    axiosClient.delete(`/admin/users/${id}`).then((res) => res.data),
+  // Quản trị viên
+  listAdmins: () => get("/admin/admins"),
+  createAdmin: (body) => post("/admin/admins", body),
+  deleteAdmin: (id) => remove(`/admin/admins/${id}`),
+  approveAdmin: (id) => patch(`/admin/admins/${id}/approve`),
+  reopenAdmin: (id) => patch(`/admin/admins/${id}/reopen`),
 
-  // Admin management
-  listAdmins: () => axiosClient.get("/admin/admins").then(res => res.data),
-  createAdmin: (body) => axiosClient.post("/admin/admins", body).then(res => res.data),
-  deleteAdmin: (id) => axiosClient.delete(`/admin/admins/${id}`).then(res => res.data),
-  approveAdmin: (id) => axiosClient.patch(`/admin/admins/${id}/approve`).then(res => res.data),
-
-  // Sensors (lấy từ API ngoài)
-  getSensorsInfo: () =>
-    axiosClient
-      .get("/alerts")
-      .then(res => res.data),
+  // Nhật ký
+  audit: (params) => get("/admin/audit", params),
 };
 
 export default adminApi;
