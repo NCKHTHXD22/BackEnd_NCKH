@@ -33,6 +33,7 @@ import lakeSpecRoutes from "./api/routes/lakeSpec.routes.js";
 import reservoirAlertRoutes from "./api/routes/reservoirAlert.routes.js";
 import weatherProxyRoutes from "./api/routes/weatherProxy.routes.js";
 import chatbotRoutes from "./api/routes/chatbot.routes.js";
+import hecIngestRoutes from "./api/routes/hecIngest.routes.js";
 import { logger } from "./api/middlewares/logger.js";
 
 // ⭐ CRON JOB — mặc định LUÔN chạy (máy chủ thật không cần cấu hình gì thêm).
@@ -64,6 +65,9 @@ app.set("trust proxy", 1);
 
 // Middlewares
 app.use(cors());
+// API cho plugin HEC đặt TRƯỚC express.json và Clerk: cần nội dung nguyên văn để so SHA-256,
+// và mã truy cập của plugin không phải phiên Clerk.
+app.use("/api/v1/runs", hecIngestRoutes);
 app.use(express.json({ limit: '10mb' })); // 10MB cho batch upload forecast
 // Clerk middleware — secret key BẮT BUỘC lấy từ .env (trước đây có giá trị dự
 // phòng ghi cứng trong code → lộ trong git). Thiếu thì dừng ngay để không chạy
@@ -124,7 +128,7 @@ function toHourlyBucket(date) {
     return d;
 }
 
-app.get("/api/reset-rain", async (req, res) => {
+app.get("/api/reset-rain", adminAuth, async (req, res) => {
     try {
         console.log('🗑️ [RESET] Xóa toàn bộ RainHistory + RainLakeHistory cũ...');
 
