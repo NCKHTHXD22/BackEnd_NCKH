@@ -13,7 +13,7 @@ const STEPS = ['nominatim', 'overpass', 'openBuildings', 'merge', 'render'];
 const km2 = b => ((b.east - b.west) * 111.32 * Math.cos(((b.south + b.north) / 2) * Math.PI / 180) * (b.north - b.south) * 110.57);
 
 /** "Dựng khu này": vẽ một khung trên bản đồ (2 cú bấm) → trình duyệt tự lấy OSM + Open Buildings + Nominatim và dựng 3D. */
-export default function AreaBuilderPanel({ viewer, onBuilt, onClear, onClose, built, className = '' }) {
+export default function AreaBuilderPanel({ viewer, onBuilt, onClear, onClose, built, active = true, className = '' }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'vi-VN';
   const fmt = (v, d = 0) => Number(v).toLocaleString(locale, { maximumFractionDigits: d });
@@ -29,6 +29,12 @@ export default function AreaBuilderPanel({ viewer, onBuilt, onClear, onClose, bu
   const clearRect = () => { if (rect.current) { viewer.entities.remove(rect.current); rect.current = null; } viewer.scene.requestRender(); };
   const stopDraw = () => { handler.current?.destroy(); handler.current = null; viewer.__drawing = false; viewer.canvas.style.cursor = ''; };
   useEffect(() => () => { stopDraw(); abort.current?.abort(); clearRect(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Chuyển sang bảng khác khi đang vẽ: trả lại thao tác bấm chọn trên bản đồ (việc dựng đang chạy thì vẫn chạy tiếp)
+  useEffect(() => {
+    if (active || mode !== 'draw') return;
+    stopDraw(); clearRect(); setMode('idle');
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showRect = b => {
     const r = Cesium.Rectangle.fromDegrees(b.west, b.south, b.east, b.north);
@@ -110,21 +116,21 @@ export default function AreaBuilderPanel({ viewer, onBuilt, onClear, onClose, bu
     <div className={`${PANEL} p-3 animate-slide-in-left ${className}`}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[11px] font-medium text-slate-500">{t('digitalTwin.area.eyebrow')}</p>
-          <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2"><FaCube className="text-orange-500" /> {t('digitalTwin.area.title')}</h2>
+          <p className="text-xs font-medium text-slate-500">{t('digitalTwin.area.eyebrow')}</p>
+          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2"><FaCube className="text-orange-500" /> {t('digitalTwin.area.title')}</h2>
         </div>
         <CloseButton onClick={() => { stopDraw(); if (mode !== 'done') clearRect(); onClose(); }} label={t('digitalTwin.area.close')} />
       </div>
 
       {mode !== 'done' && (
         <>
-          <p className="mt-2 text-[11.5px] text-slate-600 leading-snug">{t(mode === 'draw' ? 'digitalTwin.area.drawHint' : 'digitalTwin.area.hint', { max: MAX_AREA_KM2 })}</p>
+          <p className="mt-2 text-xs text-slate-600 leading-snug">{t(mode === 'draw' ? 'digitalTwin.area.drawHint' : 'digitalTwin.area.hint', { max: MAX_AREA_KM2 })}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <button onClick={startDraw} disabled={mode === 'loading'} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${mode === 'draw' ? 'bg-orange-100 text-orange-800' : 'bg-orange-500 text-white hover:bg-orange-600'} disabled:opacity-50`}>
+            <button onClick={startDraw} disabled={mode === 'loading'} className={`flex items-center gap-1.5 px-3 min-h-9 rounded-lg text-xs font-semibold ${mode === 'draw' ? 'bg-orange-100 text-orange-800' : 'bg-orange-500 text-white hover:bg-orange-600'} disabled:opacity-50`}>
               <FaDrawPolygon /> {t('digitalTwin.area.draw')}
             </button>
             {EXAMPLES.map(ex => (
-              <button key={ex.key} onClick={() => pickExample(ex)} disabled={mode === 'loading'} className="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50">
+              <button key={ex.key} onClick={() => pickExample(ex)} disabled={mode === 'loading'} className="px-2.5 min-h-9 rounded-lg text-xs border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50">
                 {t(`digitalTwin.area.examples.${ex.key}`)}
               </button>
             ))}
@@ -133,12 +139,12 @@ export default function AreaBuilderPanel({ viewer, onBuilt, onClear, onClose, bu
             <div className="mt-2 flex items-center justify-between gap-2 text-xs">
               <span className={km2(bbox) > MAX_AREA_KM2 ? 'text-red-600 font-semibold' : 'text-slate-700'}>{fmt(km2(bbox), 2)} km²</span>
               {mode === 'loading'
-                ? <button onClick={() => abort.current?.abort()} className="px-3 py-1.5 rounded-lg text-xs border border-slate-200">{t('digitalTwin.area.cancel')}</button>
-                : <button onClick={build} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">{t('digitalTwin.area.build')}</button>}
+                ? <button onClick={() => abort.current?.abort()} className="px-3 min-h-9 rounded-lg text-xs border border-slate-200">{t('digitalTwin.area.cancel')}</button>
+                : <button onClick={build} className="px-3 min-h-9 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">{t('digitalTwin.area.build')}</button>}
             </div>
           )}
           {(mode === 'loading' || mode === 'error') && (
-            <ul className="mt-2 space-y-1 text-[11.5px]">
+            <ul className="mt-2 space-y-1 text-xs">
               {STEPS.map(k => (
                 <li key={k} className="flex items-center gap-2 text-slate-600">
                   {done.includes(k) ? <FaCheck className="text-emerald-600" /> : mode === 'loading' ? <FaSpinner className="animate-spin text-slate-400" /> : <span className="w-3" />}
@@ -151,33 +157,33 @@ export default function AreaBuilderPanel({ viewer, onBuilt, onClear, onClose, bu
       )}
 
       {mode === 'done' && stats && (
-        <div className="mt-2 text-[11.5px] text-slate-700 space-y-1.5">
+        <div className="mt-2 text-xs text-slate-700 space-y-1.5">
           <p className="font-semibold text-slate-800">{stats.name ?? t('digitalTwin.area.newArea')}</p>
           <p>{fmt(stats.areaKm2, 2)} km² · {t('digitalTwin.area.builtIn', { s: fmt(stats.seconds, 1) })} · {fmt(stats.houses)} {t('digitalTwin.area.houses')} · {fmt(stats.trees)} {t('digitalTwin.area.trees')} · {fmt(stats.roadKm, 1)} km {t('digitalTwin.area.roads')}</p>
           <div className="grid grid-cols-2 gap-1 text-center">
-            <div className="rounded bg-orange-50 px-1 py-0.5"><b className="block">{fmt(stats.osmHouses)}</b><span className="text-[10px] text-slate-500">{t('digitalTwin.area.fromOsm')}</span></div>
-            <div className="rounded bg-sky-50 px-1 py-0.5"><b className="block">{fmt(stats.obHouses)}</b><span className="text-[10px] text-slate-500">{t('digitalTwin.area.fromOb')}</span></div>
+            <div className="rounded bg-orange-50 px-1 py-0.5"><b className="block">{fmt(stats.osmHouses)}</b><span className="text-xs text-slate-500">{t('digitalTwin.area.fromOsm')}</span></div>
+            <div className="rounded bg-sky-50 px-1 py-0.5"><b className="block">{fmt(stats.obHouses)}</b><span className="text-xs text-slate-500">{t('digitalTwin.area.fromOb')}</span></div>
           </div>
-          <p className="text-[10.5px] text-slate-500 leading-snug">
+          <p className="text-xs text-slate-500 leading-snug">
             {t('digitalTwin.area.dropped', { low: fmt(stats.dropped.lowConfidence), dup: fmt(stats.dropped.overlapOsm), road: fmt(stats.dropped.onRoad), water: fmt(stats.dropped.onWater), raw: fmt(stats.obRaw) })}
           </p>
           {stats.osmFailed && (
-            <div className="text-[11px] text-amber-900 bg-amber-50 border-l-4 border-amber-400 rounded px-2 py-1.5">
+            <div className="text-xs text-amber-900 bg-amber-50 rounded-md px-2 py-1.5">
               {t('digitalTwin.area.osmFailed')}
               <button onClick={build} className="mt-1 block px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600">{t('digitalTwin.area.rebuild')}</button>
             </div>
           )}
-          <p className="text-[10.5px] text-slate-500 break-words">{t('digitalTwin.area.placeVia')}: {stats.place} · Overpass: {stats.overpass} · Open Buildings: {stats.openBuildings}</p>
-          <p className="text-[10.5px] text-slate-500 leading-snug">{t('digitalTwin.area.floodHint')}</p>
+          <p className="text-xs text-slate-500 break-words">{t('digitalTwin.area.placeVia')}: {stats.place} · Overpass: {stats.overpass} · Open Buildings: {stats.openBuildings}</p>
+          <p className="text-xs text-slate-500 leading-snug">{t('digitalTwin.area.floodHint')}</p>
           <div className="flex gap-1.5">
-            <button onClick={() => built?.flyTo()} className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white"><FaPlane /> {t('digitalTwin.area.fly')}</button>
-            <button onClick={remove} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-red-50 hover:text-red-700"><FaTrash /> {t('digitalTwin.area.remove')}</button>
-            <button onClick={startDraw} className="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-slate-50">{t('digitalTwin.area.another')}</button>
+            <button onClick={() => built?.flyTo()} className="flex-1 flex items-center justify-center gap-1.5 px-2 min-h-9 rounded-lg text-xs font-semibold bg-slate-800 text-white"><FaPlane /> {t('digitalTwin.area.fly')}</button>
+            <button onClick={remove} className="flex items-center gap-1.5 px-2.5 min-h-9 rounded-lg text-xs border border-slate-200 hover:bg-red-50 hover:text-red-700"><FaTrash /> {t('digitalTwin.area.remove')}</button>
+            <button onClick={startDraw} className="px-2.5 min-h-9 rounded-lg text-xs border border-slate-200 hover:bg-slate-50">{t('digitalTwin.area.another')}</button>
           </div>
-          <p className="text-[10px] text-slate-400">© OpenStreetMap · Open Buildings (Google, Microsoft – VIDA) · Nominatim</p>
+          <p className="text-xs text-slate-500">© OpenStreetMap · Open Buildings (Google, Microsoft – VIDA) · Nominatim</p>
         </div>
       )}
-      {note && <p className="mt-2 text-[11px] text-amber-800 bg-amber-50 rounded px-2 py-1">{note}</p>}
+      {note && <p className="mt-2 text-xs text-amber-800 bg-amber-50 rounded px-2 py-1">{note}</p>}
     </div>
   );
 }

@@ -126,7 +126,9 @@ export function flyTo(viewer, key, duration = 2.5) {
 const BASIN_CENTER = Cesium.Cartesian3.fromDegrees(107.72, 15.47, 0);
 export function flyHome(viewer, duration = 2) {
   viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(BASIN_CENTER, 70000), {
-    offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(-25), Cesium.Math.toRadians(-42), 195000),
+    // Màn hình dọc nhìn hẹp theo bề ngang → lùi xa hơn để vẫn thấy trọn lưu vực
+    offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(-25), Cesium.Math.toRadians(-42),
+      viewer.canvas.clientWidth < viewer.canvas.clientHeight ? 250000 : 220000),
     duration,
   });
 }
@@ -142,12 +144,41 @@ export function flyToPoint(viewer, lon, lat, zoom = 12, duration = 0) {
   });
 }
 
-/** Điểm ở giữa màn hình và mức zoom Leaflet tương đương – để quay về bản đồ 2D đúng chỗ. */
-export function currentView(viewer) {
+/** Điểm mặt đất ở giữa màn hình; null khi đang nhìn lên trời. */
+function centerHit(viewer) {
   const scene = viewer.scene;
   const center = new Cesium.Cartesian2(scene.canvas.clientWidth / 2, scene.canvas.clientHeight / 2);
   const ray = viewer.camera.getPickRay(center);
-  const hit = (ray && scene.globe.pick(ray, scene)) || viewer.camera.pickEllipsoid(center);
+  return (ray && scene.globe.pick(ray, scene)) || viewer.camera.pickEllipsoid(center) || null;
+}
+
+/** Đổi hướng, độ nghiêng (độ) hoặc khoảng cách quanh điểm giữa màn hình; phần không nêu thì giữ nguyên. */
+export function orbit(viewer, { heading, pitch, zoom = 1 }) {
+  const hit = centerHit(viewer);
+  if (!hit) { flyHome(viewer); return; }
+  const { camera } = viewer;
+  const range = Math.max(200, Cesium.Cartesian3.distance(camera.positionWC, hit) * zoom);
+  camera.flyToBoundingSphere(new Cesium.BoundingSphere(hit, 1), {
+    offset: new Cesium.HeadingPitchRange(heading == null ? camera.heading : Cesium.Math.toRadians(heading),
+      pitch == null ? camera.pitch : Cesium.Math.toRadians(pitch), range),
+    duration: 0.6,
+  });
+}
+
+/** Bay tới một đối tượng: điểm thì lùi vài chục km để thấy cả vùng quanh nó, vùng thì vừa khung nhìn. */
+export function flyToEntity(viewer, entity) {
+  const at = entity.position?.getValue(viewer.clock.currentTime);
+  if (!at) {
+    viewer.flyTo(entity, { duration: 1.5, offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-50), 0) });
+    return;
+  }
+  const c = Cesium.Cartographic.fromCartesian(at);
+  flyToPoint(viewer, Cesium.Math.toDegrees(c.longitude), Cesium.Math.toDegrees(c.latitude), 13, 1.5);
+}
+
+/** Điểm ở giữa màn hình và mức zoom Leaflet tương đương – để quay về bản đồ 2D đúng chỗ. */
+export function currentView(viewer) {
+  const hit = centerHit(viewer);
   if (!hit) return null;
   const c = Cesium.Cartographic.fromCartesian(hit);
   const lat = Cesium.Math.toDegrees(c.latitude), lon = Cesium.Math.toDegrees(c.longitude);

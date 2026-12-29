@@ -38,10 +38,10 @@ export default function StationLevelChart({ station }) {
 
     return (
         <div style={{ width: 300 }}>
-            <div style={{ display: 'flex', gap: 4, margin: '6px 0' }}>
+            <div style={{ display: 'flex', gap: 6, margin: '6px 0' }}>
                 {RANGES.map(r => (
-                    <button key={r.key} onClick={() => setRange(r.key)}
-                        style={{ fontSize: 11, padding: '2px 6px', borderRadius: 6, border: '1px solid #cbd5e1',
+                    <button key={r.key} type="button" aria-pressed={range === r.key} onClick={() => setRange(r.key)}
+                        style={{ fontSize: 12, fontWeight: 500, minHeight: 28, padding: '0 9px', borderRadius: 6, border: `1px solid ${range === r.key ? '#2563eb' : '#cbd5e1'}`,
                                  background: range === r.key ? '#2563eb' : '#fff', color: range === r.key ? '#fff' : '#334155' }}>
                         {t(`map.levelChart.${r.key}`)}
                     </button>
@@ -65,7 +65,7 @@ export default function StationLevelChart({ station }) {
                     )}
             </div>
             {alarms.length > 0 && (
-                <p style={{ fontSize: 10.5, color: '#64748b', margin: '4px 0 0' }}>{t('map.levelChart.legend')}</p>
+                <p style={{ fontSize: 12, color: '#64748b', margin: '4px 0 0' }}>{t('map.levelChart.legend')}</p>
             )}
         </div>
     );

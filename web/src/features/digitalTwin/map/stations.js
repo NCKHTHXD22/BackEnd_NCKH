@@ -1,15 +1,12 @@
 import * as Cesium from 'cesium';
 import mapApi from '../../../api/mapApi';
 import { renderBurst } from './viewer.js';
+import { ALARM_COLORS, GREY, LEVEL_ONLY, alarmLevel, isStale, rainColor } from '../../../utils/hydroStatus.js';
 
 // Lớp trạm quan trắc lấy trực tiếp từ API backend: trạm đo mưa (VRain) và trạm thủy văn (KTTV qua PCTT, trạm tự động
 // muangap/VRain). Tự làm mới khi lớp đang bật; trạm không có số liệu mới quá STALE_MS tô xám.
 const css = c => Cesium.Color.fromCssColorString(c);
 const REFRESH_MS = 10 * 60e3;
-const STALE_MS = 6 * 3600e3;
-const GREY = '#94a3b8';
-export const ALARM_COLORS = ['#22c55e', '#eab308', '#f97316', '#dc2626'];   // dưới BĐ I, BĐ I, II, III
-const isStale = t => !t || Date.now() - new Date(t).getTime() > STALE_MS;
 
 function addPoint(ds, layerId, { code, lon, lat, color, size, alpha, label, labelFar, props }) {
   const e = ds.entities.add({
@@ -18,6 +15,7 @@ function addPoint(ds, layerId, { code, lon, lat, color, size, alpha, label, labe
     point: {
       pixelSize: size, color: css(color).withAlpha(alpha), outlineColor: Cesium.Color.WHITE.withAlpha(alpha), outlineWidth: 2,
       heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      scaleByDistance: new Cesium.NearFarScalar(6e4, 1, 2.5e5, 0.65),      // nhìn cả lưu vực: chấm nhỏ lại cho đỡ che sông, hồ
     },
     label: label ? {
       text: label, font: '600 24px "Segoe UI", sans-serif', scale: 0.5,
@@ -63,16 +61,6 @@ export async function liveLayer(viewer, def, build) {
 }
 
 // ---- Trạm đo mưa (vrain.vn, cập nhật mỗi giờ bởi job fetchRainData) -------------------------------------------
-export function rainColor(mm) {
-  if (mm == null) return GREY;
-  if (mm >= 100) return '#7e22ce';
-  if (mm >= 50) return '#dc2626';
-  if (mm >= 25) return '#f97316';
-  if (mm >= 10) return '#eab308';
-  if (mm > 0) return '#38bdf8';
-  return '#e2e8f0';
-}
-
 export function loadRainStations(viewer, def) {
   return liveLayer(viewer, def, async (ds, alpha) => {
     const list = await mapApi.getRainStations();
@@ -98,14 +86,6 @@ export function loadRainStations(viewer, def) {
 }
 
 // ---- Trạm thủy văn -------------------------------------------------------------------------------------------
-/** Cấp báo động 0–3 theo ngưỡng BĐ I/II/III; null khi thiếu số liệu hoặc ngưỡng. */
-export function alarmLevel(level, th) {
-  if (level == null || th?.level1 == null) return null;
-  if (th.level3 != null && level >= th.level3) return 3;
-  if (th.level2 != null && level >= th.level2) return 2;
-  return level >= th.level1 ? 1 : 0;
-}
-
 export function loadWaterStations(viewer, def) {
   return liveLayer(viewer, def, async (ds, alpha) => {
     const list = await mapApi.getWaterLevelStations();
@@ -118,7 +98,7 @@ export function loadWaterStations(viewer, def) {
       const stale = isStale(s.level_time);
       const level = stale ? null : s.level;
       const alarm = alarmLevel(level, s.thresholds);
-      const color = level == null ? GREY : alarm == null ? '#3b82f6' : ALARM_COLORS[alarm];
+      const color = level == null ? GREY : alarm == null ? LEVEL_ONLY : ALARM_COLORS[alarm];
       const th = s.thresholds ?? {};
       addPoint(ds, def.id, {
         code: s.code, lon, lat, alpha, size: kttv ? 15 : 11, color,

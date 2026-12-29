@@ -1,12 +1,12 @@
 {
   "_note": "Danh mục lớp bản đồ (vi + *_en). Thêm lớp mới = thêm 1 mục + file dữ liệu; không cần sửa mã giao diện. Khi có API: 'url' trỏ sang /api/dt/layers/:id/geojson. Trường 'purpose': display = chỉ để hiển thị; compute = dùng làm đầu vào tính toán; illustrative = minh họa, KHÔNG phải kết quả tính. 'accuracy' ghi độ chính xác/giới hạn.",
   "groups": [
-    "Hội An (3 phường + Cù Lao Chàm)",
-    "Thủy văn",
-    "Công trình",
     "Quan trắc",
     "Dự báo",
+    "Công trình",
+    "Thủy văn",
     "Ngập",
+    "Hội An (3 phường + Cù Lao Chàm)",
     "Xã hội"
   ],
   "layers": [
@@ -225,9 +225,24 @@
       "style": "reservoirs",
       "legend": [
         {
-          "color": "#ffffff",
-          "label": "Màu theo nhánh sông",
-          "label_en": "Coloured by river branch"
+          "color": "#e76f51",
+          "label": "Nhánh A Vương",
+          "label_en": "A Vuong branch"
+        },
+        {
+          "color": "#2a9d8f",
+          "label": "Nhánh Sông Bung",
+          "label_en": "Song Bung branch"
+        },
+        {
+          "color": "#e9c46a",
+          "label": "Nhánh Đắk Mi",
+          "label_en": "Dak Mi branch"
+        },
+        {
+          "color": "#9b8bd4",
+          "label": "Nhánh Sông Tranh",
+          "label_en": "Song Tranh branch"
         }
       ],
       "source": "Tọa độ đập: OpenStreetMap (web/src/utils/reservoirs.js); thông số: backend seedLakeSpecs.js",
@@ -280,8 +295,7 @@
       "name": "Trạm đo mưa",
       "name_en": "Rain gauges",
       "type": "rain_stations",
-      "visible": false,
-      "lazy": true,
+      "visible": true,
       "legend": [
         {
           "color": "#e2e8f0",
@@ -330,8 +344,7 @@
       "name": "Trạm thủy văn",
       "name_en": "Hydrological stations",
       "type": "wl_stations",
-      "visible": false,
-      "lazy": true,
+      "visible": true,
       "legend": [
         {
           "color": "#22c55e",
@@ -391,8 +404,8 @@
       ],
       "source": "API /forecast-lstm (LSTM chạy hằng giờ trên VPS); Q đến hiện tại: API inflowLake",
       "source_en": "/forecast-lstm API (LSTM runs hourly on the VPS); current inflow: inflowLake API",
-      "accuracy": "Bấm nhãn để xem chuỗi p10–p90 trong thẻ Dự báo của hồ. Diễn biến cả lưu vực theo dự báo: nút “Dự báo 24 giờ” trên thanh công cụ",
-      "accuracy_en": "Click a label for the p10–p90 series in the reservoir's Forecast tab. Basin-wide forecast run: the “24 h forecast” toolbar button"
+      "accuracy": "Bấm nhãn để xem chuỗi p10–p90 trong thẻ Dự báo của hồ. Diễn biến cả lưu vực theo dự báo: “Dự báo 24 giờ” trong mục Kịch bản",
+      "accuracy_en": "Click a label for the p10–p90 series in the reservoir's Forecast tab. Basin-wide forecast run: “24-hour forecast” under Scenarios"
     },
     {
       "id": "flood_hand",
@@ -615,12 +628,12 @@
     }
   ],
   "groups_en": [
-    "Hoi An (3 wards + Cu Lao Cham)",
-    "Hydrology",
-    "Infrastructure",
     "Monitoring",
     "Forecast",
+    "Infrastructure",
+    "Hydrology",
     "Flooding",
+    "Hoi An (3 wards + Cu Lao Cham)",
     "Society"
   ]
 }

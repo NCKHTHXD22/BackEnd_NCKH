@@ -357,7 +357,7 @@
     "surface": "Surface",
     "tileVietnam": "Vietnam Map",
     "tileAdmin": "Vietnam Administrative",
-    "tileGoogle": "Google",
+    "tileGoogle": "Satellite imagery",
     "tileSea": "Sea Boundary",
     "rainStationLayer": "Rain Stations",
     "reservoirStationLayer": "Reservoir Stations",
@@ -394,6 +394,249 @@
     "unnamedStation": "station",
     "unnamedLake": "Unnamed",
     "view3d": "View this location in 3D"
+  },
+  "map2d": {
+    "menu": "Open or close the menu",
+    "close": "Close",
+    "loading": "Loading data…",
+    "loadError": "Could not load",
+    "waterStation": "Water level station",
+    "river": "River:",
+    "lake": "Reservoir",
+    "openLake": "View operation and forecast",
+    "rainTotal": "Accumulated rainfall:",
+    "spill": "Of which spillway:",
+    "fill": "Storage in use:",
+    "forecastMax": "Highest level forecast, 24 h:",
+    "lastLevel": "The last reading was {{level}} m at {{time}}. It is over 6 hours old, so it is not used for colouring.",
+    "rainClass": {
+      "none": "No recent data",
+      "dry": "No rain",
+      "light": "Below 10 mm",
+      "c10": "10 to under 25 mm",
+      "c25": "25 to under 50 mm",
+      "c50": "50 to under 100 mm",
+      "c100": "100 mm or more"
+    },
+    "alarm": {
+      "0": "Below alarm I",
+      "1": "Above alarm I",
+      "2": "Above alarm II",
+      "3": "Above alarm III"
+    },
+    "lakeLevel": {
+      "normal": "Normal",
+      "watch": "Watch",
+      "warning": "Warning",
+      "danger": "Danger"
+    },
+    "severity": {
+      "1": "Watch",
+      "2": "Warning",
+      "3": "Danger"
+    },
+    "post": {
+      "reported": "Reported depth:",
+      "ai": "Depth estimated by AI:",
+      "aiLabel": "AI class:",
+      "ai_DANGEROUS": "Dangerous",
+      "ai_DEEP": "Deep",
+      "ai_HIGH": "High",
+      "time": "Time:"
+    },
+    "ward": {
+      "population": "Population:",
+      "area": "Area:",
+      "merged": "Merged from:"
+    },
+    "layers": {
+      "title": "Map layers",
+      "observe": "Observations",
+      "community": "Community",
+      "geography": "Geography"
+    },
+    "layer": {
+      "rain": "Rain gauges",
+      "water": "Water level stations",
+      "reservoirs": "Reservoirs",
+      "posts": "Flood reports from residents",
+      "basin": "Basin boundary",
+      "rivers": "Main rivers",
+      "wards": "Commune and ward boundaries",
+      "border": "Vietnam border",
+      "relief": "Terrain shading"
+    },
+    "flood": {
+      "title": "Flood extent",
+      "hint": "The largest extent of a past flood, or the extent when every gauge is at the same alarm level.",
+      "none": "Hidden",
+      "past": "Past floods",
+      "byAlarm": "By alarm level",
+      "opacity": "Strength",
+      "notNowPast": "This is a past flood, not flooding right now.",
+      "notNowScenario": "This is a computed scenario, not flooding right now.",
+      "off": "Turn off"
+    },
+    "legend": {
+      "title": "Legend",
+      "rain": "Accumulated rainfall (mm)",
+      "water": "Water level against alarms",
+      "lakes": "Reservoirs (pin outline)",
+      "alarm0": "Below I",
+      "alarm1": "I",
+      "alarm2": "II",
+      "alarm3": "III",
+      "noData": "No recent data",
+      "flood": "Flood depth",
+      "depth0": "Below 0.5 m",
+      "depth1": "1–2 m",
+      "depth2": "Above 4 m"
+    },
+    "status": {
+      "title": "Current situation",
+      "maxRain": "Highest rainfall",
+      "noRain": "No rain at any gauge",
+      "noRainData": "No recent rainfall data",
+      "overAlarm": "Gauges above alarm",
+      "noLevels": "No recent levels to compare with alarms",
+      "lakes": "Reservoirs to watch",
+      "updated": "Loaded at {{time}}",
+      "failed": "{{count}} sources failed, retry",
+      "reload": "Reload data"
+    },
+    "source": {
+      "rain": "rain gauges",
+      "water": "water level stations",
+      "reservoirs": "reservoirs",
+      "lakeAlerts": "reservoir alerts"
+    },
+    "alert": {
+      "lake_watch": "{{name}} reservoir is close to its normal water level",
+      "lake_warning": "{{name}} reservoir is above its normal water level",
+      "lake_danger": "{{name}} reservoir is above its surcharge level",
+      "lakeDetail": "Level {{level}} m, highest forecast {{max}} m within 24 h",
+      "spill": "{{name}} is releasing over the spillway",
+      "spillDetail": "Spillway {{spill}} m³/s, total release {{release}} m³/s",
+      "water": "{{name}} is above alarm {{alarm}}",
+      "waterDetail": "Level {{level}} m, threshold {{limit}} m",
+      "rain": "Heavy rain at {{name}}",
+      "rainDetail": "{{mm}} mm accumulated",
+      "empty": "There are no alerts right now.",
+      "unknown": "There is not enough data to tell whether there are alerts.",
+      "missing": "Could not load: {{list}}. The list below may be incomplete.",
+      "basis": "Reservoirs: current level and 24 h forecast against normal and surcharge levels. Gauges: against alarms I, II, III. Rain: from 50 mm. Data older than 6 hours is ignored."
+    },
+    "tool": {
+      "basin": "Show the whole basin",
+      "measure": "Measure distance",
+      "share": "Copy a link to this view",
+      "exitFullscreen": "Exit full screen"
+    },
+    "measure": {
+      "hint": "Click the map to place the points to measure.",
+      "total": "Distance:",
+      "undo": "Remove last point",
+      "done": "Done"
+    },
+    "locate": {
+      "here": "Your location",
+      "searching": "Finding your location…",
+      "denied": "The browser is blocking location. Allow this page to use your location, then try again.",
+      "failed": "Could not get your location. Please try again.",
+      "unsupported": "This browser does not support location."
+    },
+    "share": {
+      "copied": "Link copied.",
+      "manual": "The browser did not allow copying. Link: {{url}}"
+    },
+    "search": {
+      "label": "Search the map",
+      "placeholder": "Search reservoirs, gauges, communes",
+      "clear": "Clear search",
+      "none": "No place has this name.",
+      "reservoirs": "Reservoir",
+      "water": "Water level station",
+      "rain": "Rain gauge",
+      "ward": "Commune or ward"
+    }
+  },
+  "map3d": {
+    "rail": {
+      "label": "3D map tools",
+      "layers": "Layers",
+      "layersTitle": "Map layers",
+      "alerts": "Alerts",
+      "alertsTitle": "Disaster alerts",
+      "scenario": "Scenarios",
+      "scenarioTitle": "Flood scenarios and forecast",
+      "area": "Build",
+      "areaTitle": "Build an area in 3D",
+      "display": "Display",
+      "displayTitle": "Display options",
+      "map2d": "2D map",
+      "map2dTitle": "Back to the 2D map at this place"
+    },
+    "view": {
+      "north": "Face north",
+      "topDown": "Look straight down",
+      "tilt": "Tilted view"
+    },
+    "display": {
+      "title": "Display",
+      "light": "Lighting",
+      "quality": "Sharpness",
+      "terrain": "Terrain exaggeration",
+      "terrainHint": "×1 is true scale. Increase it to make hills stand out from far away."
+    },
+    "controls": {
+      "title": "Moving around",
+      "mouse": {
+        "move": "Move: hold the left button and drag.",
+        "zoom": "Zoom: scroll, or hold the right button and drag.",
+        "tilt": "Rotate and tilt: hold Ctrl or the middle button and drag."
+      },
+      "touch": {
+        "move": "Move: drag with one finger.",
+        "zoom": "Zoom: pinch with two fingers.",
+        "tilt": "Tilt: drag two fingers up or down together."
+      }
+    },
+    "scenario": {
+      "title": "Flood scenarios",
+      "hint": "These are computed results or past floods, not flooding right now. One scenario can be viewed at a time.",
+      "open": "Open",
+      "stop": "Turn off",
+      "issued": "Issued {{time}}.",
+      "expired": "The available run was issued at {{time}}. It is more than 24 hours old, so it is no longer a forecast for now.",
+      "expiredShort": "Expired.",
+      "forecast": {
+        "name": "24-hour forecast",
+        "about": "From the reservoirs to the lowlands, based on inflow predicted by the LSTM model."
+      },
+      "replay": {
+        "name": "Replay a flood",
+        "about": "Two 2025 floods hour by hour, past floods and alarm levels."
+      },
+      "hoian": {
+        "name": "Flooded houses and roads in Hoi An",
+        "about": "Pick a water level to see which houses and roads flood in the 3D model. The first load can take 1 to 2 minutes."
+      }
+    },
+    "layers": {
+      "detail": "Layer details",
+      "retry": "Failed, retry",
+      "paused": "hidden in replay"
+    },
+    "sim": {
+      "past": "Past flood",
+      "tabFlood": "Flooding",
+      "tabLakes": "Reservoirs",
+      "tabStations": "Gauges",
+      "tabImpact": "Hoi An"
+    },
+    "lakeNow": "Data at {{time}}",
+    "lakeStale": "This data is more than 6 hours old.",
+    "failed": "This browser could not open the 3D map. Try turning on hardware acceleration, use another browser, or view the 2D map."
   },
   "submitReport": {
     "title": "Submit Flood Report",
@@ -464,12 +707,9 @@
   "digitalTwin": {
     "title": "Vu Gia – Thu Bon basin digital map",
     "home": "Whole basin",
-    "hoian": "Hoi An · Flood scenario",
     "day": "Day",
     "night": "Night",
     "basemap": "Base map",
-    "terrain": "Terrain",
-    "terrainHint": "Vertical terrain exaggeration",
     "back2d": "Back to 2D map",
     "loadingViewer": "Starting the 3D map…",
     "terrainSource": "Terrain: {{name}}",
@@ -483,9 +723,6 @@
       "collapse": "Collapse",
       "expand": "Expand",
       "loading": "loading…",
-      "error": "no data yet",
-      "idle": "turn on to load",
-      "opacity": "Opacity",
       "illustrative": "illustrative"
     },
     "info": {
@@ -731,9 +968,7 @@
     "fc": {
       "label": "Inflow now {{now}} m³/s – peak in next {{h}} h:",
       "at": "at {{time}}"
-    },
-    "forecastButton": "24 h forecast",
-    "forecastHint": "Run the next 24 hours from the LSTM inflow forecast: reservoirs → rivers → gauges → flooding"
+    }
   },
   "admin": {
     "brand": {

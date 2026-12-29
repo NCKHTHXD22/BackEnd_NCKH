@@ -357,7 +357,7 @@
     "surface": "Bề mặt",
     "tileVietnam": "Bản đồ Việt Nam",
     "tileAdmin": "Hành chính Việt Nam",
-    "tileGoogle": "Google",
+    "tileGoogle": "Ảnh vệ tinh",
     "tileSea": "Phân định biển",
     "rainStationLayer": "Trạm mưa",
     "reservoirStationLayer": "Trạm hồ chứa",
@@ -394,6 +394,249 @@
     "unnamedStation": "trạm đo",
     "unnamedLake": "Không tên",
     "view3d": "Xem bản đồ 3D tại vị trí này"
+  },
+  "map2d": {
+    "menu": "Mở hoặc đóng menu",
+    "close": "Đóng",
+    "loading": "Đang tải số liệu…",
+    "loadError": "Không tải được",
+    "waterStation": "Trạm mực nước",
+    "river": "Sông:",
+    "lake": "Hồ chứa",
+    "openLake": "Xem vận hành và dự báo của hồ",
+    "rainTotal": "Mưa lũy kế:",
+    "spill": "Trong đó qua tràn:",
+    "fill": "Dung tích đang chứa:",
+    "forecastMax": "Mực nước cao nhất dự báo 24 giờ:",
+    "lastLevel": "Số đo gần nhất là {{level}} m, lúc {{time}}. Đã quá 6 giờ nên không dùng để tô màu.",
+    "rainClass": {
+      "none": "Không có số liệu mới",
+      "dry": "Không mưa",
+      "light": "Dưới 10 mm",
+      "c10": "10 đến dưới 25 mm",
+      "c25": "25 đến dưới 50 mm",
+      "c50": "50 đến dưới 100 mm",
+      "c100": "Từ 100 mm"
+    },
+    "alarm": {
+      "0": "Dưới báo động I",
+      "1": "Trên báo động I",
+      "2": "Trên báo động II",
+      "3": "Trên báo động III"
+    },
+    "lakeLevel": {
+      "normal": "Bình thường",
+      "watch": "Theo dõi",
+      "warning": "Cảnh báo",
+      "danger": "Nguy hiểm"
+    },
+    "severity": {
+      "1": "Theo dõi",
+      "2": "Cảnh báo",
+      "3": "Nguy hiểm"
+    },
+    "post": {
+      "reported": "Mức ngập được báo:",
+      "ai": "Mức ngập AI ước tính:",
+      "aiLabel": "AI phân loại:",
+      "ai_DANGEROUS": "Nguy hiểm",
+      "ai_DEEP": "Ngập sâu",
+      "ai_HIGH": "Ngập cao",
+      "time": "Thời điểm:"
+    },
+    "ward": {
+      "population": "Dân số:",
+      "area": "Diện tích:",
+      "merged": "Sáp nhập từ:"
+    },
+    "layers": {
+      "title": "Lớp bản đồ",
+      "observe": "Quan trắc",
+      "community": "Cộng đồng",
+      "geography": "Địa lý"
+    },
+    "layer": {
+      "rain": "Trạm mưa",
+      "water": "Trạm mực nước",
+      "reservoirs": "Hồ chứa",
+      "posts": "Tin ngập do người dân gửi",
+      "basin": "Ranh giới lưu vực",
+      "rivers": "Sông chính",
+      "wards": "Ranh giới xã, phường",
+      "border": "Biên giới Việt Nam",
+      "relief": "Bóng địa hình"
+    },
+    "flood": {
+      "title": "Vùng ngập",
+      "hint": "Vùng ngập lớn nhất của một trận lũ đã qua, hoặc khi mọi trạm cùng ở một cấp báo động.",
+      "none": "Không hiện",
+      "past": "Trận lũ đã qua",
+      "byAlarm": "Theo cấp báo động",
+      "opacity": "Độ đậm",
+      "notNowPast": "Đây là trận lũ đã qua, không phải ngập lúc này.",
+      "notNowScenario": "Đây là kịch bản tính toán, không phải ngập lúc này.",
+      "off": "Tắt"
+    },
+    "legend": {
+      "title": "Chú giải",
+      "rain": "Mưa lũy kế (mm)",
+      "water": "Mực nước so với báo động",
+      "lakes": "Hồ chứa (viền ghim)",
+      "alarm0": "Dưới I",
+      "alarm1": "I",
+      "alarm2": "II",
+      "alarm3": "III",
+      "noData": "Không có số liệu mới",
+      "flood": "Độ sâu ngập",
+      "depth0": "Dưới 0,5 m",
+      "depth1": "1–2 m",
+      "depth2": "Trên 4 m"
+    },
+    "status": {
+      "title": "Tình hình hiện tại",
+      "maxRain": "Mưa lớn nhất",
+      "noRain": "Các trạm không có mưa",
+      "noRainData": "Chưa có số liệu mưa mới",
+      "overAlarm": "Trạm vượt báo động",
+      "noLevels": "Chưa có mực nước mới để so báo động",
+      "lakes": "Hồ cần chú ý",
+      "updated": "Tải lúc {{time}}",
+      "failed": "{{count}} nguồn không tải được, thử lại",
+      "reload": "Tải lại số liệu"
+    },
+    "source": {
+      "rain": "trạm mưa",
+      "water": "trạm mực nước",
+      "reservoirs": "hồ chứa",
+      "lakeAlerts": "cảnh báo hồ"
+    },
+    "alert": {
+      "lake_watch": "{{name}} gần mực nước dâng bình thường",
+      "lake_warning": "{{name}} vượt mực nước dâng bình thường",
+      "lake_danger": "{{name}} vượt mực nước gia cường",
+      "lakeDetail": "Mực nước {{level}} m, dự báo cao nhất {{max}} m trong 24 giờ",
+      "spill": "{{name}} đang xả qua tràn",
+      "spillDetail": "Qua tràn {{spill}} m³/s, tổng xả {{release}} m³/s",
+      "water": "{{name}} vượt báo động {{alarm}}",
+      "waterDetail": "Mực nước {{level}} m, ngưỡng {{limit}} m",
+      "rain": "Mưa lớn tại {{name}}",
+      "rainDetail": "Lũy kế {{mm}} mm",
+      "empty": "Hiện không có cảnh báo nào.",
+      "unknown": "Chưa đủ số liệu để biết có cảnh báo hay không.",
+      "missing": "Không tải được: {{list}}. Danh sách dưới đây có thể thiếu.",
+      "basis": "Hồ chứa: mực nước hiện tại và dự báo 24 giờ so với mực nước dâng bình thường, gia cường. Trạm: so với báo động I, II, III. Mưa: từ 50 mm. Bỏ qua số liệu cũ hơn 6 giờ."
+    },
+    "tool": {
+      "basin": "Xem trọn lưu vực",
+      "measure": "Đo khoảng cách",
+      "share": "Sao chép liên kết tới khung nhìn này",
+      "exitFullscreen": "Thoát toàn màn hình"
+    },
+    "measure": {
+      "hint": "Bấm lên bản đồ để đặt các điểm cần đo.",
+      "total": "Khoảng cách:",
+      "undo": "Xóa điểm cuối",
+      "done": "Xong"
+    },
+    "locate": {
+      "here": "Vị trí của bạn",
+      "searching": "Đang tìm vị trí của bạn…",
+      "denied": "Trình duyệt đang chặn quyền vị trí. Hãy cho phép trang này dùng vị trí rồi thử lại.",
+      "failed": "Không lấy được vị trí. Hãy thử lại.",
+      "unsupported": "Trình duyệt này không hỗ trợ định vị."
+    },
+    "share": {
+      "copied": "Đã sao chép liên kết.",
+      "manual": "Trình duyệt không cho sao chép tự động. Liên kết: {{url}}"
+    },
+    "search": {
+      "label": "Tìm trên bản đồ",
+      "placeholder": "Tìm hồ, trạm, xã, phường",
+      "clear": "Xóa chữ đang tìm",
+      "none": "Không tìm thấy nơi nào có tên này.",
+      "reservoirs": "Hồ chứa",
+      "water": "Trạm mực nước",
+      "rain": "Trạm mưa",
+      "ward": "Xã, phường"
+    }
+  },
+  "map3d": {
+    "rail": {
+      "label": "Chức năng bản đồ 3D",
+      "layers": "Lớp",
+      "layersTitle": "Lớp bản đồ",
+      "alerts": "Cảnh báo",
+      "alertsTitle": "Cảnh báo thiên tai",
+      "scenario": "Kịch bản",
+      "scenarioTitle": "Kịch bản lũ và dự báo",
+      "area": "Dựng khu",
+      "areaTitle": "Dựng một khu thành mô hình 3D",
+      "display": "Hiển thị",
+      "displayTitle": "Cách hiển thị",
+      "map2d": "Về 2D",
+      "map2dTitle": "Về bản đồ 2D tại vị trí này"
+    },
+    "view": {
+      "north": "Quay về hướng bắc",
+      "topDown": "Nhìn thẳng từ trên xuống",
+      "tilt": "Nhìn nghiêng"
+    },
+    "display": {
+      "title": "Hiển thị",
+      "light": "Ánh sáng",
+      "quality": "Độ nét",
+      "terrain": "Phóng đại địa hình",
+      "terrainHint": "×1 là tỷ lệ thật. Tăng lên để thấy rõ đồi núi khi nhìn từ xa."
+    },
+    "controls": {
+      "title": "Điều khiển góc nhìn",
+      "mouse": {
+        "move": "Di chuyển: giữ chuột trái và kéo.",
+        "zoom": "Phóng to, thu nhỏ: lăn chuột, hoặc giữ chuột phải và kéo.",
+        "tilt": "Xoay và nghiêng: giữ phím Ctrl hoặc nút giữa rồi kéo."
+      },
+      "touch": {
+        "move": "Di chuyển: kéo một ngón.",
+        "zoom": "Phóng to, thu nhỏ: chụm hoặc mở hai ngón.",
+        "tilt": "Nghiêng: kéo hai ngón cùng chiều lên hoặc xuống."
+      }
+    },
+    "scenario": {
+      "title": "Kịch bản lũ",
+      "hint": "Đây là kết quả tính toán hoặc trận lũ đã qua, không phải tình hình ngập hiện tại. Mỗi lúc xem được một kịch bản.",
+      "open": "Mở",
+      "stop": "Tắt",
+      "issued": "Phát báo {{time}}.",
+      "expired": "Bản có sẵn phát báo lúc {{time}}, đã quá 24 giờ nên không còn là dự báo cho hiện tại.",
+      "expiredShort": "Đã hết hạn.",
+      "forecast": {
+        "name": "Dự báo 24 giờ",
+        "about": "Diễn biến từ hồ xuống hạ du theo lưu lượng đến hồ do mô hình LSTM dự báo."
+      },
+      "replay": {
+        "name": "Xem lại trận lũ",
+        "about": "Hai trận lũ năm 2025 chạy theo từng giờ, các trận lũ lịch sử và mức báo động."
+      },
+      "hoian": {
+        "name": "Ngập nhà và đường ở Hội An",
+        "about": "Chọn mực nước để xem nhà, đường nào bị ngập trên mô hình 3D. Lần đầu có thể mất 1 đến 2 phút."
+      }
+    },
+    "layers": {
+      "detail": "Chi tiết lớp",
+      "retry": "Lỗi, tải lại",
+      "paused": "ẩn khi mô phỏng"
+    },
+    "sim": {
+      "past": "Trận lũ đã qua",
+      "tabFlood": "Ngập",
+      "tabLakes": "Hồ chứa",
+      "tabStations": "Trạm",
+      "tabImpact": "Hội An"
+    },
+    "lakeNow": "Số liệu lúc {{time}}",
+    "lakeStale": "Số liệu đã cũ hơn 6 giờ.",
+    "failed": "Trình duyệt không mở được bản đồ 3D. Hãy thử bật tăng tốc phần cứng, dùng trình duyệt khác, hoặc xem bản đồ 2D."
   },
   "submitReport": {
     "title": "Gửi thông tin ngập",
@@ -464,12 +707,9 @@
   "digitalTwin": {
     "title": "Bản đồ số lưu vực Vu Gia – Thu Bồn",
     "home": "Toàn lưu vực",
-    "hoian": "Khu Hội An · Kịch bản ngập",
     "day": "Ban ngày",
     "night": "Ban đêm",
     "basemap": "Bản đồ nền",
-    "terrain": "Địa hình",
-    "terrainHint": "Phóng đại địa hình theo chiều đứng",
     "back2d": "Về bản đồ 2D",
     "loadingViewer": "Đang khởi tạo bản đồ 3D…",
     "terrainSource": "Địa hình: {{name}}",
@@ -483,9 +723,6 @@
       "collapse": "Thu gọn",
       "expand": "Mở rộng",
       "loading": "đang tải…",
-      "error": "chưa có dữ liệu",
-      "idle": "bật để tải",
-      "opacity": "Độ trong suốt",
       "illustrative": "minh họa"
     },
     "info": {
@@ -731,9 +968,7 @@
     "fc": {
       "label": "Q đến hiện tại {{now}} m³/s – đỉnh {{h}} giờ tới:",
       "at": "lúc {{time}}"
-    },
-    "forecastButton": "Dự báo 24 giờ",
-    "forecastHint": "Chạy diễn biến 24 giờ tới theo dự báo Q đến LSTM: hồ → sông → trạm → ngập"
+    }
   },
   "admin": {
     "brand": {

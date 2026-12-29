@@ -128,7 +128,7 @@ export async function loadLayer(viewer, def) {
         if (e.polyline && b.line != null) e.polyline.material = e.polyline.material.color.getValue().withAlpha(b.line * a);
         if (e.point) {
           e.point.color = e.point.color.getValue().withAlpha(a);
-          e.point.outlineColor = Cesium.Color.WHITE.withAlpha(a);
+          e.point.outlineColor = (e.outlineBase ?? Cesium.Color.WHITE).withAlpha(a);
         }
       }
       renderBurst(viewer);

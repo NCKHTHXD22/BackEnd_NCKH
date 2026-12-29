@@ -1,5 +1,6 @@
 import * as Cesium from 'cesium';
 import { demOffset } from '../hoian/hoian.js';
+import { ALARM_COLORS, inkOn } from '../../../utils/hydroStatus';
 
 // Mô phỏng diễn biến lũ theo giờ (lộ trình 9.1): mọi lớp chạy theo CÙNG một giờ của trận lũ.
 //   thượng nguồn  hồ chứa: Q đến, Q xả, mực nước, mưa, chế độ theo Quy trình liên hồ (QĐ 1865 trước 06/11/2026, QĐ 2138 từ đó) (chấm màu + nhãn); mưa rơi theo mưa đo
@@ -14,7 +15,7 @@ export const MODE_COLOR = {
   cut: '#dc2626', maintain: '#f59e0b', lower: '#2563eb', lower_to_pre_flood: '#2563eb', safety: '#7c3aed',
   normal: '#16a34a', store: '#0891b2', follow_inflow: '#64748b', cooperate: '#64748b', safety_only: '#94a3b8',
 };
-export const ALARM_COLOR = ['#16a34a', '#eab308', '#f97316', '#dc2626'];          // dưới BĐ I, BĐ I, II, III
+export const ALARM_COLOR = ALARM_COLORS;          // dưới BĐ I, BĐ I, II, III
 const BUILDING_STOPS = [0.05, 0.5, 1, 2, 3];                                       // khớp DEPTH_STOPS của hoian.js
 const ROAD_STOPS = [0.15, 0.3, 0.5, 1];                                            // khớp ROAD_DEPTH_STOPS
 
@@ -87,7 +88,7 @@ export async function loadSimulation(viewer, { dir, base = '/data/dt/sim/' }) {
       position: Cesium.Cartesian3.fromDegrees(l.lon, l.lat),
       point: { pixelSize: 10, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2,
                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-      label: { text: l.name, font: '600 12px system-ui, sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true,
+      label: { text: l.name, font: '600 12px "Segoe UI", sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true,
                backgroundColor: Cesium.Color.fromCssColorString('#0f172a').withAlpha(0.78), backgroundPadding: new Cesium.Cartesian2(7, 4),
                verticalOrigin: Cesium.VerticalOrigin.BOTTOM, pixelOffset: new Cesium.Cartesian2(0, -14),
                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
@@ -100,7 +101,7 @@ export async function loadSimulation(viewer, { dir, base = '/data/dt/sim/' }) {
       position: Cesium.Cartesian3.fromDegrees(s.lon, s.lat),
       point: { pixelSize: 11, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString('#0f172a'), outlineWidth: 2,
                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-      label: { text: s.name, font: '600 12px system-ui, sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true,
+      label: { text: s.name, font: '600 12px "Segoe UI", sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true,
                backgroundPadding: new Cesium.Cartesian2(7, 4), verticalOrigin: Cesium.VerticalOrigin.TOP,
                pixelOffset: new Cesium.Cartesian2(0, 12), heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
                disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new Cesium.NearFarScalar(3e4, 1, 3e5, 0.7) },
@@ -390,7 +391,8 @@ export async function loadSimulation(viewer, { dir, base = '/data/dt/sim/' }) {
       const x = stations.find(y => y.code === s.code);
       const col = Cesium.Color.fromCssColorString(x.level == null ? '#64748b' : ALARM_COLOR[x.level]);
       e.point.color = col;
-      e.label.backgroundColor = col.withAlpha(0.88);
+      e.label.backgroundColor = col.withAlpha(0.92);
+      e.label.fillColor = Cesium.Color.fromCssColorString(x.level == null ? '#ffffff' : inkOn(ALARM_COLOR[x.level]));
       e.label.text = `${s.name} ${x.h == null ? '–' : `${fmt(x.h, 2)} m`}${x.level ? ` · BĐ ${['', 'I', 'II', 'III'][x.level]}` : ''}`;
     }
     for (const x of rivers) {

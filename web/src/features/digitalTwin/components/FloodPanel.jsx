@@ -7,23 +7,23 @@ const DEPTH_LEGEND = [['#9be7ff', '< 0,5 m'], ['#3fa9f5', '0,5–1 m'], ['#1f6fd
 
 /** Đường cong nhỏ: diện tích / số nhà ngập theo mực nước, đánh dấu mực hiện tại. */
 function Curve({ curve, level, k, color, label, unit, digits, lang }) {
-  const W = 300, H = 92, pl = 36, pb = 18, pt = 8;
+  const W = 300, H = 92, pl = 46, pr = 14, pb = 18, pt = 8;
   const f = v => v.toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: digits });
   const xmax = Math.max(...curve.map(c => c.wl)), ymax = Math.max(...curve.map(c => c[k])) || 1;
-  const X = v => pl + (v / xmax) * (W - pl - 8), Y = v => pt + (1 - v / ymax) * (H - pt - pb);
+  const X = v => pl + (v / xmax) * (W - pl - pr), Y = v => pt + (1 - v / ymax) * (H - pt - pb);
   const d = curve.map((c, i) => `${i ? 'L' : 'M'}${X(c.wl).toFixed(1)},${Y(c[k]).toFixed(1)}`).join('');
   return (
     <figure className="mt-3">
-      <figcaption className="text-xs font-semibold text-slate-600 mb-0.5">{label} <span className="font-normal text-slate-400">({unit})</span></figcaption>
+      <figcaption className="text-xs font-semibold text-slate-600 mb-0.5">{label} <span className="font-normal text-slate-500">({unit})</span></figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="w-full h-auto">
         {[0, 0.5, 1].map(q => (
           <g key={q}>
-            <line x1={pl} x2={W - 8} y1={Y(ymax * q)} y2={Y(ymax * q)} stroke="#e2e8f0" />
-            <text x={pl - 4} y={Y(ymax * q) + 3} textAnchor="end" fontSize="9" fill="#94a3b8">{f(ymax * q)}</text>
+            <line x1={pl} x2={W - pr} y1={Y(ymax * q)} y2={Y(ymax * q)} stroke="#e2e8f0" />
+            <text x={pl - 4} y={Y(ymax * q) + 3} textAnchor="end" fontSize="11" fill="#64748b">{f(ymax * q)}</text>
           </g>
         ))}
         {[0, 1, 2, 3, 4, 5].filter(v => v <= xmax).map(v => (
-          <text key={v} x={X(v)} y={H - 4} textAnchor="middle" fontSize="9" fill="#94a3b8">{v} m</text>
+          <text key={v} x={X(v)} y={H - 4} textAnchor="middle" fontSize="11" fill="#64748b">{v} m</text>
         ))}
         <path d={d} fill="none" stroke={color} strokeWidth="2" />
         {level != null && <line x1={X(level)} x2={X(level)} y1={pt} y2={H - pb} stroke="#2563eb" strokeDasharray="3 3" />}
@@ -64,7 +64,7 @@ export default function FloodPanel({ ready, curve, onLevel, onClose, className =
     <div className={`${PANEL} flex flex-col animate-fade-in ${className}`}>
       <div className={PANEL_HEAD}>
         <div>
-          <p className="text-[11px] font-medium text-slate-500">{t('digitalTwin.flood.eyebrow')}</p>
+          <p className="text-xs font-medium text-slate-500">{t('digitalTwin.flood.eyebrow')}</p>
           <h2 className="text-base font-bold text-slate-800 flex items-center gap-2"><FaWater className="text-blue-600" /> {t('digitalTwin.flood.title')}</h2>
         </div>
         <CloseButton onClick={() => { clearInterval(timer.current); onClose(); }} label={t('digitalTwin.flood.close')} />
@@ -81,12 +81,12 @@ export default function FloodPanel({ ready, curve, onLevel, onClose, className =
             </label>
             <div className="flex items-center gap-2 mt-1 text-xs">
               <button onClick={play}
-                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg font-semibold ${playing ? 'bg-orange-500 text-white' : 'bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm'}`}>
+                className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-[13px] font-semibold ${playing ? 'bg-orange-500 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>
                 {playing ? <><FaPause size={10} /> {t('digitalTwin.flood.pause')}</> : <><FaPlay size={10} /> {t('digitalTwin.flood.play')}</>}
               </button>
               <label className="flex items-center gap-1.5 text-slate-600">{t('digitalTwin.flood.peak')}
                 <select value={peak} onChange={e => setPeak(Number(e.target.value))} disabled={playing}
-                  className="border border-slate-200 rounded-lg px-1.5 h-8 bg-white">
+                  className="border border-slate-200 rounded-lg px-1.5 h-9 bg-white">
                   {[2, 2.5, 3, 3.5, 4, 4.5, 5].map(v => <option key={v} value={v}>{fmt(v)} m</option>)}
                 </select>
               </label>
@@ -97,14 +97,14 @@ export default function FloodPanel({ ready, curve, onLevel, onClose, className =
                   [fmt(stats.roadKm), 'kpiRoads'], [fmt(stats.maxDepth), 'kpiDepth']].map(([v, k]) => (
                   <div key={k} className="rounded-xl bg-blue-50/60 border border-blue-100 px-3 py-2">
                     <b className="block text-xl font-bold text-blue-700 leading-tight">{v}</b>
-                    <span className="text-[11px] text-slate-500">{t(`digitalTwin.flood.${k}`)}</span>
+                    <span className="text-xs text-slate-600">{t(`digitalTwin.flood.${k}`)}</span>
                   </div>
                 ))}
               </div>
             )}
             <ul className="flex flex-wrap gap-x-3 gap-y-1 mt-3">
               {DEPTH_LEGEND.map(([c, l]) => (
-                <li key={l} className="flex items-center gap-1 text-[11px] text-slate-500">
+                <li key={l} className="flex items-center gap-1 text-xs text-slate-600">
                   <i className="inline-block w-3 h-3 rounded-sm" style={{ background: c }} />{l}
                 </li>
               ))}
@@ -115,7 +115,7 @@ export default function FloodPanel({ ready, curve, onLevel, onClose, className =
                 <Curve curve={curve} level={level} k="houses" color="#e63946" label={t('digitalTwin.flood.curveHouses')} unit={t('digitalTwin.flood.unitHouses')} digits={0} lang={lang} />
               </>
             )}
-            <p className="mt-3 text-[11px] leading-relaxed bg-amber-50 border-l-4 border-amber-400 text-amber-900 rounded px-2.5 py-2">
+            <p className="mt-3 text-xs leading-relaxed bg-amber-50 text-amber-900 rounded-md px-2.5 py-2">
               {t('digitalTwin.flood.note')}
             </p>
           </>

@@ -44,6 +44,7 @@ module.exports = {
       },
       fontFamily: {
         admin: ['"Be Vietnam Pro"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+        map: ['Inter', '"Segoe UI"', 'system-ui', 'sans-serif'],   // hai trang bản đồ (thiet-ke-quan-tri/QuyCachBanDo)
       },
       backgroundImage: {
         'sidebar':     'linear-gradient(180deg, #0c1a42 0%, #16348a 35%, #1d4ed8 70%, #0c1a42 100%)',

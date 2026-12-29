@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
-import { FaSearch, FaUserCircle, FaBars, FaTimes, FaCog, FaSignOutAlt } from 'react-icons/fa';
+import { FaUserCircle, FaBars, FaTimes, FaCog, FaSignOutAlt } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getAdminToken, removeAdminToken } from '../services/auth';
+import PlaceSearch from './Map/PlaceSearch';
 import logoImg from '../assets/images/Logo_V1_transparent.png';
+
+const FONT = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+const BAR = 'bg-[linear-gradient(90deg,#1D4ED8,#2563EB_55%,#0EA5E9)]';
 
 function LangToggle() {
     const { i18n } = useTranslation();
@@ -16,12 +20,12 @@ function LangToggle() {
     return (
         <button
             onClick={toggle}
-            className="hidden md:flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 px-2.5 py-1 rounded-full text-xs font-bold transition-all duration-200"
+            className="hidden md:flex h-7 shrink-0 items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/30 hover:border-white/50 px-2.5 rounded-full text-xs font-bold transition-all duration-200"
             title="Switch language"
         >
-            <span className={current === 'vi' ? 'text-white' : 'text-white/50'}>VI</span>
+            <span className={current === 'vi' ? 'text-white' : 'text-white/70'}>VI</span>
             <span className="text-white/30">|</span>
-            <span className={current === 'en' ? 'text-white' : 'text-white/50'}>EN</span>
+            <span className={current === 'en' ? 'text-white' : 'text-white/70'}>EN</span>
         </button>
     );
 }
@@ -31,16 +35,17 @@ function MapModeToggle({ className = '' }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const is3d = useLocation().pathname.startsWith('/ban-do-so');
-    const item = active => `px-2.5 py-1 rounded-full transition-all duration-200 ${active ? 'bg-white text-blue-700 shadow-sm' : 'text-white/70 hover:text-white'}`;
+    const item = active => `flex h-[26px] items-center whitespace-nowrap px-2.5 rounded-full transition-all duration-200 ${active ? 'bg-white text-blue-700' : 'text-white hover:bg-white/15'}`;
     return (
-        <div className={`items-center gap-0.5 bg-white/10 border border-white/20 p-0.5 rounded-full text-xs font-bold ${className}`}>
+        <div className={`shrink-0 items-center gap-0.5 bg-white/10 border border-white/30 p-0.5 rounded-full text-xs font-bold ${className}`}>
             <button className={item(!is3d)} onClick={() => is3d && navigate('/')}>{t('navbar.map2d')}</button>
             <button className={item(is3d)} onClick={() => !is3d && navigate('/ban-do-so')}>{t('navbar.map3d')}</button>
         </div>
     );
 }
 
-export default function NavbarPublic() {
+/** onPlace(place): đưa bản đồ của trang đang mở tới nơi vừa chọn trong ô tìm kiếm. */
+export default function NavbarPublic({ onPlace }) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navigate = useNavigate();
@@ -61,33 +66,20 @@ export default function NavbarPublic() {
     };
 
     return (
-        <div className="relative top-0 left-0 w-full h-16 z-[1600] text-white shadow-lg flex items-center justify-between px-4 bg-header">
-            {/* Decorative blobs (clipped to header only, doesn't affect dropdowns below) */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -top-8 -right-8 h-28 w-28 rounded-full bg-white/5" />
-                <div className="absolute bottom-0 right-24 h-16 w-16 rounded-full bg-cyan-400/10" />
-            </div>
-
-            {/* Left: Logo & Title — logo is intentionally larger than the bar itself, centered
-                vertically (overflows evenly above/below) so it lines up with the title text */}
+        <div className={`relative top-0 left-0 w-full h-16 z-[1600] text-white shadow-lg flex items-center justify-between gap-4 px-4 font-map ${BAR}`}>
+            <link rel="stylesheet" href={FONT} />
+            {/* Ảnh logo có lề trong suốt hai bên: cắt vuông ở giữa để biểu trưng lấp đầy ô 48 px */}
             <div className="relative flex items-center gap-3 min-w-0">
-                <img src={logoImg} alt="DSS Logo" className="w-20 h-20 object-contain shrink-0" />
-                <div className="flex flex-col min-w-0">
+                <img src={logoImg} alt="DSS Logo" className="h-12 w-12 shrink-0 object-cover" />
+                <div className="flex flex-col min-w-0 md:max-lg:sr-only">
                     <h1 className="text-xs sm:text-sm font-bold m-0 leading-tight truncate">{t('navbar.title')}</h1>
-                    <p className="hidden sm:block text-xs text-blue-100/70 m-0 truncate">{t('navbar.subtitle')}</p>
+                    <p className="hidden sm:block text-xs text-blue-100 m-0 truncate">{t('navbar.subtitle')}</p>
                 </div>
             </div>
 
             {/* Center: Search Bar */}
-            <div className="relative hidden md:flex flex-1 max-w-md mx-4">
-                <div className="relative w-full">
-                    <input
-                        type="text"
-                        placeholder={t('navbar.search')}
-                        className="w-full bg-white text-slate-700 border border-white/60 rounded-full py-1.5 px-4 pl-10 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white/60 text-sm h-9 shadow-sm transition-all"
-                    />
-                    <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
-                </div>
+            <div className="relative hidden md:flex flex-1 max-w-md">
+                <PlaceSearch onPick={onPlace} />
             </div>
 
             {/* Right: Actions */}
@@ -100,7 +92,9 @@ export default function NavbarPublic() {
 
                 {/* Mobile Menu Toggle */}
                 <button
-                    className="md:hidden text-white/80 hover:text-white"
+                    aria-label={t('map2d.menu')}
+                    aria-expanded={isMobileMenuOpen}
+                    className="flex h-11 w-11 items-center justify-center text-white/90 hover:text-white md:hidden"
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 >
                     {isMobileMenuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
@@ -145,9 +139,6 @@ export default function NavbarPublic() {
                                     >
                                         <FaCog size={13} /> {t('navbar.manageSystem')}
                                     </button>
-                                    <a href="#" className="flex items-center gap-2.5 px-4 py-2 hover:bg-gray-50 text-gray-700 transition-colors">
-                                        <FaUserCircle size={13} /> {t('navbar.profile')}
-                                    </a>
                                 </div>
 
                                 <div className="border-t border-gray-100 mt-1 pt-1">
@@ -164,7 +155,7 @@ export default function NavbarPublic() {
                 ) : (
                     <button
                         onClick={() => navigate('/admin/login')}
-                        className="hidden md:flex items-center gap-2 bg-white text-blue-700 hover:bg-blue-50 border border-white/60 px-4 py-1.5 rounded-full text-sm font-semibold shadow-sm transition-all"
+                        className="hidden md:flex h-9 shrink-0 items-center gap-2 whitespace-nowrap bg-white text-blue-700 hover:bg-blue-50 px-4 rounded-full text-sm font-bold transition-all"
                     >
                         <FaUserCircle /> {t('navbar.login')}
                     </button>
@@ -173,15 +164,8 @@ export default function NavbarPublic() {
 
             {/* Mobile Menu Dropdown */}
             {isMobileMenuOpen && (
-                <div className="absolute top-full left-0 w-full border-t border-white/15 md:hidden p-4 flex flex-col gap-4 shadow-xl z-[1500] bg-header max-h-[calc(100vh-4rem)] overflow-y-auto">
-                    <div className="relative w-full">
-                        <input
-                            type="text"
-                            placeholder={t('navbar.search')}
-                            className="w-full bg-white text-slate-700 border border-white/60 rounded-full py-2 px-4 pl-10 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white/60 text-sm shadow-sm"
-                        />
-                        <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    </div>
+                <div className="absolute top-full left-0 w-full border-t border-white/15 md:hidden p-4 flex flex-col gap-4 shadow-xl z-[1500] bg-[linear-gradient(120deg,#1D4ED8,#2563EB_60%,#0EA5E9)] max-h-[calc(100vh-4rem)] overflow-y-auto">
+                    <PlaceSearch onPick={place => { setIsMobileMenuOpen(false); onPlace(place); }} />
 
                     <MapModeToggle className="flex w-fit" />
 
@@ -190,9 +174,9 @@ export default function NavbarPublic() {
                         onClick={toggleLang}
                         className="flex items-center gap-1 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-xs font-bold w-fit"
                     >
-                        <span className={i18n.language === 'vi' ? 'text-white' : 'text-white/50'}>VI</span>
+                        <span className={i18n.language === 'vi' ? 'text-white' : 'text-white/70'}>VI</span>
                         <span className="text-white/30">|</span>
-                        <span className={i18n.language === 'en' ? 'text-white' : 'text-white/50'}>EN</span>
+                        <span className={i18n.language === 'en' ? 'text-white' : 'text-white/70'}>EN</span>
                     </button>
 
                     {isLoggedIn ? (
@@ -207,13 +191,12 @@ export default function NavbarPublic() {
                                 </div>
                             </div>
                             <button onClick={() => navigate('/admin/dashboard')} className="py-2 text-left text-white font-semibold flex items-center gap-2"><FaCog size={13} /> {t('navbar.manageSystem')}</button>
-                            <a href="#" className="py-2 text-white/80 hover:text-white flex items-center gap-2"><FaUserCircle size={13} /> {t('navbar.profile')}</a>
                             <button onClick={handleLogout} className="py-2 text-left text-red-300 flex items-center gap-2 font-semibold"><FaSignOutAlt size={13} /> {t('navbar.logout')}</button>
                         </div>
                     ) : (
                         <button
                             onClick={() => navigate('/admin/login')}
-                            className="flex items-center justify-center gap-2 bg-white text-blue-700 border border-white/60 py-2 rounded-full font-semibold shadow-sm"
+                            className="flex h-11 items-center justify-center gap-2 bg-white text-blue-700 rounded-full text-sm font-bold"
                         >
                             <FaUserCircle /> {t('navbar.login')}
                         </button>

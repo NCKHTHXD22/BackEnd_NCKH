@@ -1,0 +1,27 @@
+/* Leaflet tự đặt phông riêng: trả về phông của trang */
+.m2-page .leaflet-container { font-family: inherit; }
+.m2-page .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 20px 35px -8px rgba(15, 23, 42, .45); }
+.m2-page .leaflet-popup-content { margin: 16px; }
+.m2-page .leaflet-container a.leaflet-popup-close-button { top: 6px; right: 6px; width: 36px; height: 36px; border-radius: 8px; font: 400 22px/34px system-ui, sans-serif; color: #64748b; }
+.m2-page .leaflet-container a.leaflet-popup-close-button:hover { background: #f1f5f9; color: #1e293b; }
+
+/* Biểu tượng và nhãn trên bản đồ 2D (dựng bằng DivIcon nên không dùng được class của React) */
+.m2-icon { display: flex; align-items: flex-start; justify-content: center; }
+.m2-dot { display: block; width: 100%; height: 100%; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #64748b, 0 1px 3px rgba(15, 23, 42, .35); }
+.m2-rain, .m2-water { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, .45); font-size: 12px; font-weight: 700; line-height: 1; }
+.m2-rain { border-radius: 50%; }
+.m2-water { border-radius: 7px; }
+.m2-pin { flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; border: 3px solid; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: -2px 3px 6px rgba(15, 23, 42, .4); }
+.m2-pin img { width: 64%; height: 64%; object-fit: contain; transform: rotate(45deg); }
+.m2-pin-post { width: 30px; height: 30px; background: #f59e0b; border-color: #fff; color: #fff; }
+.m2-pin-post span { display: flex; transform: rotate(45deg); }
+.m2-mark { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 800; line-height: 12px; text-align: center; }
+.m2-label { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); white-space: nowrap; color: #0f172a; font-size: 12px; font-weight: 600; line-height: 1.25; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; pointer-events: none; }
+.m2-here { display: block; width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37, 99, 235, .35), 0 2px 6px rgba(15, 23, 42, .4); }
+.m2-place { background: rgba(255, 255, 255, .92); border: 0; border-radius: 6px; padding: 2px 6px; box-shadow: 0 1px 4px rgba(15, 23, 42, .25); font-weight: 600; font-size: 12px; }
+.m2-relief { mix-blend-mode: multiply; }
+
+/* Đang đo khoảng cách: bấm vào đâu cũng là thêm điểm, không mở thẻ của trạm */
+.m2-measuring .leaflet-marker-pane, .m2-measuring .leaflet-zones-pane, .m2-measuring .leaflet-lines-pane { pointer-events: none; }
+.m2-measuring .leaflet-marker-icon, .m2-measuring .leaflet-interactive { pointer-events: none; }
+.m2-measuring .leaflet-container, .m2-measuring .leaflet-grab { cursor: crosshair; }
