@@ -24,6 +24,28 @@ const LAKE_FIELD_MAP = {
     19: { htl: 'htl19', qvao: 'qvao19', qmay: 'luuluongnhamay19', qtran: 'qxaquacua19' },
 };
 
+const number = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/**
+ * Gom các dòng PCTT theo hồ, mới nhất đứng đầu. Mỗi lượt gọi chỉ trả cột của vài hồ, nên dòng không có cột
+ * (hoặc để trống) mực nước hay Q đến của hồ nào thì bỏ qua với hồ đó, không ghi thành 0 hay NaN.
+ */
+export function rowsToLakes(rows) {
+    const lakes = new Map();
+    for (const [id, fields] of Object.entries(LAKE_FIELD_MAP)) {
+        const records = [];
+        for (const row of rows) {
+            const htl = number(row[fields.htl]), qvao = number(row[fields.qvao]);
+            const timestamp = new Date(row.thoigianxa + "+07:00");      // PCTT ghi giờ VN, không kèm múi giờ
+            if (htl === null || qvao === null || Number.isNaN(timestamp.getTime())) continue;
+            const q_turbine = number(row[fields.qmay]) ?? 0, q_spillway = number(row[fields.qtran]) ?? 0;
+            records.push({ htl, qvao, q_turbine, q_spillway, luuluongxa: +(q_turbine + q_spillway).toFixed(2), timestamp });
+        }
+        if (records.length) lakes.set(Number(id), records.sort((a, b) => b.timestamp - a.timestamp));
+    }
+    return lakes;
+}
+
 class PcttScraperService {
     constructor() {
         this.API_URL = "https://pctt.danang.gov.vn/DesktopModules/PCTT/api/PCTTApi/baocaothuydiens_thongke";
@@ -63,40 +85,9 @@ class PcttScraperService {
             }
 
             console.log(`✅ [PCTT_API] Received ${allData.length} total rows`);
-            const data = allData;
-
-            // Duyệt từng hồ trong bản đồ Mapping
-            for (const [lakeIdStr, fields] of Object.entries(LAKE_FIELD_MAP)) {
-                const lakeId = parseInt(lakeIdStr);
-                const lakeData = [];
-
-                for (const row of data) {
-                    const htl = row[fields.htl];
-                    const qvao = row[fields.qvao];
-                    if (htl === null && qvao === null) continue;
-
-                    const q_turbine = row[fields.qmay] || 0;
-                    const q_spillway = row[fields.qtran] || 0;
-                    const luuluongxa = q_turbine + q_spillway;
-                    
-                    // Parse timestamp (PCTT trả về dạng ISO nhưng là giờ VN)
-                    // Ví dụ: 2026-05-07T19:00:00 -> Coi là GMT+7
-                    const timestamp = new Date(row.thoigianxa + "+07:00");
-
-                    lakeData.push({
-                        htl: Number(htl),
-                        qvao: Number(qvao),
-                        q_turbine: Number(q_turbine),
-                        q_spillway: Number(q_spillway),
-                        luuluongxa: Number(luuluongxa),
-                        timestamp
-                    });
-                }
-
-                if (lakeData.length > 0) {
-                    results.set(lakeId, lakeData);
-                    console.log(`  ✔ Lake ${lakeId}: found ${lakeData.length} records`);
-                }
+            for (const [lakeId, records] of rowsToLakes(allData)) {
+                results.set(lakeId, records);
+                console.log(`  ✔ Lake ${lakeId}: found ${records.length} records`);
             }
         } catch (err) {
             console.error('❌ [PCTT_API] Critical Error:', err.message);

@@ -33,8 +33,7 @@ class InflowLakeService {
             await inflowLakeRepo.updateFromHistory(
                 lake.Id_Lake,
                 latest.sumDepth,
-                latest.level,
-                latest.timestamp
+                latest.level
             );
 
             console.log(
@@ -175,15 +174,20 @@ class InflowLakeService {
                 // Lấy bản ghi mới nhất (hàng đầu tiên trong bảng)
                 const data = lakeRecords[0];
 
-                await inflowLakeRepo.updateHydroData(
-                    lake.Id_Lake,
-                    data.qvao,
-                    data.luuluongxa,
-                    data.htl,
-                    data.timestamp,
-                    data.q_turbine,
-                    data.q_spillway,
-                );
+                try {
+                    await inflowLakeRepo.updateHydroData(
+                        lake.Id_Lake,
+                        data.qvao,
+                        data.luuluongxa,
+                        data.htl,
+                        data.timestamp,
+                        data.q_turbine,
+                        data.q_spillway,
+                    );
+                } catch (err) {              // một hồ lỗi không được chặn các hồ còn lại
+                    console.error(`❌ [SCRAPER] Hồ ${lake.Id_Lake} (${lake.name}): ${err.message}`);
+                    continue;
+                }
                 updated++;
                 console.log(`✔ [SCRAPER] Hồ ${lake.Id_Lake} (${lake.name}) ← HTL: ${data.htl}m | Qvào: ${data.qvao} | Qxả: ${data.luuluongxa}`);
             }

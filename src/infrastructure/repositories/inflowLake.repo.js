@@ -9,14 +9,13 @@ class InflowLakeRepository {
         return InflowLake.findOne({ Id_Lake });
     }
 
-    // update cả sumDepth + level
-    updateFromHistory(Id_Lake, sumDepth, level, timestamp) {
+    // Chỉ cập nhật mưa. lastUpdate là giờ đo mực nước và lưu lượng, không lấy theo giờ mưa
+    updateFromHistory(Id_Lake, sumDepth, level) {
         return InflowLake.findOneAndUpdate(
             { Id_Lake },
             {
                 sumDepth,
-                level,
-                lastUpdate: timestamp
+                level
             },
             { new: true }
         );
