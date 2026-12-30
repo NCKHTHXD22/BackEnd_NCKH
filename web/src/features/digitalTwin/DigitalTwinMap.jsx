@@ -314,13 +314,13 @@ export default function DigitalTwinMap({ place }) {
     setEventGroup(ev?.group ?? null);
     const method = ev?.group === 'stage' || ev?.group === 'forecast' ? 'stage' : ev?.group === 'flow' ? 'flow' : null;
     if (!method || !ev.dir) { stopSim(); return; }
-    if (simRef.current?.dir === ev.dir) { simRef.current.method = method; return; }
+    if (simRef.current?.dir === ev.dir && simRef.current.base === ev.simBase) { simRef.current.method = method; return; }
     stopSim();
     const seq = simSeq.current;
     try {
-      const ctl = await loadSimulation(viewerRef.current, { dir: ev.dir });
+      const ctl = await loadSimulation(viewerRef.current, { dir: ev.dir, base: ev.simBase });
       if (seq !== simSeq.current || !viewerRef.current) { ctl.destroy(); return; }
-      simRef.current = { dir: ev.dir, ctl, method };
+      simRef.current = { dir: ev.dir, base: ev.simBase, ctl, method };
       setSim(ctl);
     } catch (e) { console.warn('Không nạp được dữ liệu mô phỏng', e); }
   };
@@ -342,7 +342,7 @@ export default function DigitalTwinMap({ place }) {
       if (!hudShown.current && !isMobile) { hudShown.current = true; setPanel(null); }   // nhường chỗ cho bảng thượng nguồn
     }
   };
-  // Bảng "Kịch bản lũ": dự báo 24 giờ (gói LSTM), xem lại trận lũ, hoặc mực nước giả định tại Hội An
+  // Bảng "Kịch bản lũ": dự báo 12 giờ (theo LSTM; ScenarioPanel chờ máy chủ tính xong mới mở), xem lại trận lũ, hoặc mực nước giả định tại Hội An
   const [floodRequest, setFloodRequest] = useState(null);
   const openTimeline = async group => {
     if (flood.open) closeFlood();
@@ -480,7 +480,7 @@ export default function DigitalTwinMap({ place }) {
           {handFlood && (
             <div className={`pointer-events-auto w-full max-w-[780px] self-center xl:mr-20 ${onSheet('time')}`}>
               <FloodTimelinePanel handle={handles.current.flood_hand} onClose={stopScenario} compact={compact} details={details}
-                sim={sim ? { hours: sim.hours, times: sim.times } : null} onEvent={onSimEvent} onHour={runSimHour} request={floodRequest} />
+                sim={sim} onEvent={onSimEvent} onHour={runSimHour} request={floodRequest} />
             </div>
           )}
         </div>

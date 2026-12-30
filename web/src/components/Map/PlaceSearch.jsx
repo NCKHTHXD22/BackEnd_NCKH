@@ -1,10 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaSearch, FaTimes } from 'react-icons/fa';
+import { loadAreaPlaces } from '../../features/areas/places';
 import { findPlaces, loadPlaces } from './placeIndex';
 
-/** Ô tìm hồ chứa, trạm mưa, trạm mực nước, xã/phường. Gõ không dấu cũng tìm được. */
-export default function PlaceSearch({ onPick }) {
+/** Ô tìm hồ chứa, trạm mưa, trạm mực nước, xã/phường của khu vực đang xem. Gõ không dấu cũng tìm được. */
+export default function PlaceSearch({ onPick, area }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const [places, setPlaces] = useState(null);
@@ -23,7 +24,7 @@ export default function PlaceSearch({ onPick }) {
 
   const prepare = () => {
     setOpen(true);
-    if (!places) loadPlaces().then(p => { setPlaces(p); setFailed(false); }).catch(() => setFailed(true));
+    if (!places) (area?.dataUrl ? loadAreaPlaces(area) : loadPlaces()).then(p => { setPlaces(p); setFailed(false); }).catch(() => setFailed(true));
   };
   const choose = p => { setText(p.name); setOpen(false); onPick(p); };
   const onKeyDown = e => {
@@ -38,7 +39,7 @@ export default function PlaceSearch({ onPick }) {
     <div ref={box} className="relative w-full">
       <FaSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500" />
       <input type="text" role="combobox" aria-expanded={list} aria-controls={`${id}-list`} aria-autocomplete="list"
-        aria-activedescendant={list && found[at] ? `${id}-${at}` : undefined} aria-label={t('map2d.search.label')} placeholder={t('map2d.search.placeholder')}
+        aria-activedescendant={list && found[at] ? `${id}-${at}` : undefined} aria-label={t('map2d.search.label')} placeholder={t(area?.dataUrl ? 'areas.search' : 'map2d.search.placeholder')}
         value={text} onFocus={prepare} onKeyDown={onKeyDown} onChange={e => { setText(e.target.value); setAt(0); setOpen(true); }}
         className="h-9 w-full rounded-full border border-white/60 bg-white px-10 text-sm text-slate-800 shadow-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-white/70" />
       {text && (

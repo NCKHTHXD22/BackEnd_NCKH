@@ -1,4 +1,4 @@
-"""Bước 26 – Dự báo diễn biến lũ 24 giờ tới theo LSTM: hồ → sông → trạm → ngập (HAND theo mực nước), đóng gói như chế
+"""Bước 26 – Dự báo diễn biến lũ 12 giờ tới theo LSTM: hồ → sông → trạm → ngập (HAND theo mực nước), đóng gói như chế
 độ mô phỏng (23) để chạy trên bản đồ 3D (lộ trình 3.3, 7.1 bản đầu, 9.1).
 
 Đầu vào (chỉ ĐỌC API production): /inflowLake, /inflowlake-history/<hồ> (48 giờ đo gần nhất: Q đến, Q xả, mực nước),
@@ -7,7 +7,7 @@ Open-Meteo tại các hồ (mô hình thời tiết: giờ đã qua + dự báo 
 Chuỗi:
   1) Q đến: số đo đến giờ phát báo t0; sau t0 theo LSTM (P50 kỳ vọng, P90 kịch bản cao); hết tầm LSTM thì GIỮ bằng giờ
      cuối của LSTM tới +HORIZON_H (để thấy lũ truyền tiếp về hạ du – phần này không phải dự báo của mô hình).
-  2) Q xả (GIẢ ĐỊNH – chưa theo QĐ 1865 vì quy trình cần mực nước trạm thời gian thực): giữ Q xả lúc t0; hồ có bảng Z-V tính
+  2) Q xả (GIẢ ĐỊNH – chưa theo Quy trình liên hồ QĐ 2138 vì quy trình cần mực nước trạm thời gian thực): giữ Q xả lúc t0; hồ có bảng Z-V tính
      mực nước theo cân bằng nước, chạm MNDBT thì xả bằng Q đến; hồ chưa có Z-V (hồ nhỏ) Q xả = Q đến.
   3) Diễn toán Muskingum-Cunge (13_routing.run_event, tập hồ tin cậy theo trận hiệu chỉnh); khu giữa theo mô-đun dòng
      chảy hồ đầu nguồn → dự báo LSTM của Sông Tranh 2, A Vương, Đắk Mi 3 cũng là dự báo dòng chảy khu giữa.
@@ -15,15 +15,23 @@ Chuỗi:
      neo theo số đo – chưa có mực nước giờ thời gian thực trạm KTTV → giữ nguyên sai số hệ thống của quan hệ H–Q; khi nước
      thấp không cho thấp hơn P5 chuỗi đo của trạm (quan hệ dựng trên trận lũ ngoại suy kém).
   5) Ngập: mặt nước nội suy từ 6 trạm → độ sâu (stage_map, lệch mặt chuẩn hiệu chỉnh ở bước 19) mỗi giờ.
-Hiển thị từ SHOW_PAST_H giờ trước t0 (đo + diễn toán) tới t0 + HORIZON_H.
+Hiển thị từ SHOW_PAST_H giờ trước t0 (đo + diễn toán) tới NEXT_H giờ sau giờ hiện tại; HORIZON_H tính từ t0 nên dài hơn khi số đo
+về chậm.
 
 Đầu ra: web/public/data/dt/sim/forecast_<p50|p90>/ (sim.json, *_stage.bin – định dạng 23),
         web/public/data/dt/flood_forecast/forecast_<p50|p90>/ (meta.json + ảnh độ sâu mỗi giờ – định dạng 19),
         data/compute/forecast_latest.json (tóm tắt)
+        Có biến DT_FORECAST_OUT (máy chủ, chạy khi người xem bấm): ghi {sim,flood_forecast} và summary.json vào thư mục đó;
+        backend (src/services/floodForecast.service.js) đọc rồi lưu vào cơ sở dữ liệu.
+Cần:    data/work/forecast_static.npz (28_forecast_static.py)
 Chạy:   PYTHONUTF8=1 digital_twin/.venv/Scripts/python digital_twin/scripts/26_forecast_package.py
 """
 import importlib
 import json
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -31,20 +39,20 @@ import requests
 from affine import Affine
 
 import network_flows
-import stage_map as sm
-from config import OUT as WEB_OUT, block_mean, hoian_window
-from forecast_core import COMPUTE, RATING, ROUTED, SHIFT, calibration_tidal, design, load_event, lv, rating, tide
+from config import OUT as WEB_OUT, WORK, block_mean, hoian_window
+from forecast_core import COMPUTE, RATING, ROUTED, SHIFT, design, load_event, rating, tide
 from sim_common import (GRIDS, NODES, SIM, SPEC, encode_frames, grid_info, lake_entry, r1, river_entries,
                         station_entries)
+from stage_grid import StageGrid, save_png
 
 r13 = importlib.import_module("13_routing")
 
-API = "https://nckh.dxvtech.vn/api"
-HIST_H, SHOW_PAST_H, HORIZON_H = 48, 12, 24
+API = os.environ.get("NCKH_API", "https://nckh.dxvtech.vn/api")
+HIST_H, SHOW_PAST_H, NEXT_H = 48, 12, 12
 SCENARIOS = {"p50": ("qvao_forecast", "kỳ vọng (P50)"), "p90": ("p90", "kịch bản cao (P90)")}
 FLOOD_OUT = WEB_OUT / "flood_forecast"
+SERVE = os.environ.get("DT_FORECAST_OUT")      # không đặt thì ghi vào web/public
 WET_M = 0.05
-LOW_PCT = 0.05                   # mức sàn mực nước trạm (xem LOW)
 VOL_PER_HOUR = 3600 / 1e6        # m³/s trong 1 giờ → triệu m³
 
 
@@ -61,29 +69,48 @@ def vn(ts):
 # ------------------------------------------------------------------ số liệu hồ: đo 48 giờ + LSTM
 lakes_now = {int(l["Id_Lake"]): l for l in get("/inflowLake")}
 hist, lstm, zv = {}, {}, {}
+
+
+def get_or_none(path):
+    try:
+        return get(path)
+    except requests.HTTPError:
+        if "zv-curve" in path:
+            return None                               # hồ chưa có bảng Z-V
+        raise
+
+
+# tải cùng lúc: người xem đang chờ, tải lần lượt mất gần một phút
+paths = [p.format(rid) for rid in lakes_now for p in ("/inflowlake-history/{}", "/forecast-lstm/{}", "/lake-specs/{}/zv-curve")]
+with ThreadPoolExecutor(8) as pool:
+    answers = dict(zip(paths, pool.map(get_or_none, paths)))
 for rid in sorted(lakes_now):
-    h = pd.DataFrame(get(f"/inflowlake-history/{rid}"))
+    h = pd.DataFrame(answers[f"/inflowlake-history/{rid}"])
     if h.empty:
         continue
     h["t"] = vn(h.timestamp).dt.floor("h")
     hist[rid] = h.drop_duplicates("t").set_index("t").sort_index()
-    f = pd.DataFrame(get(f"/forecast-lstm/{rid}"))
+    f = pd.DataFrame(answers[f"/forecast-lstm/{rid}"])
     if not f.empty:
         f = f[f.generatedAt == f.generatedAt.max()].copy()
         f["t"] = vn(f.forecastTime)
         lstm[rid] = f.set_index("t").sort_index()
-    try:
-        pts = get(f"/lake-specs/{rid}/zv-curve").get("points")
-        if pts:
-            zv[rid] = (np.array([p["z"] for p in pts], float), np.array([p["volume"] for p in pts], float))
-    except requests.HTTPError:
-        pass                                          # hồ chưa có bảng Z-V
+    pts = (answers[f"/lake-specs/{rid}/zv-curve"] or {}).get("points")
+    if pts:
+        zv[rid] = (np.array([p["z"] for p in pts], float), np.array([p["volume"] for p in pts], float))
 # Giờ phát báo = giờ đo mới nhất trong các hồ. Hồ cập nhật chậm hơn (nhiều hồ chỉ có số liệu 6 giờ/lần) dùng LSTM của
 # chính hồ đó – LSTM chạy từ giờ đo cuối của từng hồ – cho các giờ từ số đo cuối tới t0.
 last_obs = {rid: h.index.max() for rid, h in hist.items()}
 t0 = max(last_obs.values())
+now = max(pd.Timestamp.now("Asia/Ho_Chi_Minh").tz_localize(None).floor("h"), t0)
+HORIZON_H = int((now - t0) / pd.Timedelta(hours=1)) + NEXT_H
+if HORIZON_H > 2 * NEXT_H:
+    sys.exit(f"Số đo hồ mới nhất là {t0:%H:%M %d/%m}, đã quá {NEXT_H} giờ nên chưa dự báo được")
 idx = pd.date_range(t0 - pd.Timedelta(hours=HIST_H), t0 + pd.Timedelta(hours=HORIZON_H), freq="h")
 i0, n = HIST_H, len(idx)
+i_now = n - 1 - NEXT_H                                # giá trị lớn nhất, đỉnh trạm chỉ lấy từ giờ hiện tại trở đi
+if SERVE:
+    FLOOD_OUT, SIM = Path(SERVE) / "flood_forecast", Path(SERVE) / "sim"
 print(f"Phát báo {t0} – {len(hist)} hồ có số đo (giờ đo cuối {min(last_obs.values())} … {t0}), {len(lstm)} hồ có LSTM, "
       f"{len(zv)} hồ có bảng Z-V")
 
@@ -126,15 +153,19 @@ def operate(rid, q_in, q_out0, h0):
 
 # Quan hệ H–Q dựng trên trận lũ ngoại suy kém khi nước thấp (Câu Lâu ra −1,4 m) → không thấp hơn mức thấp thường gặp
 # (P5 chuỗi đo 2002–2025) của trạm
-LOW = lv.groupby("station_code").level_m.quantile(LOW_PCT).to_dict()
+static = np.load(WORK / "forecast_static.npz")
+info = json.loads(str(static["info"]))
+LOW, tidal = info["low"], info["tidal"]
+T, (r0, c0, vh, vw) = Affine(*static["transform"]), map(int, static["view"])
+grid = StageGrid(info["codes"], static["Wt"], static["dem_v"].astype(np.float64), static["floodable_v"], static["owner_v"],
+                 static["river_v"], info["smooth"])
 mass = r13.run_event(load_event("calibration"))["mass_balance"]            # tập hồ tin cậy như bước 13
-tidal = calibration_tidal()
 td = tide(idx)
 net_edges = [e for e in json.loads((COMPUTE / "network.json").read_text(encoding="utf-8"))["edges"] if e["source"] in ("d8", "osm")]
 s0 = i0 - SHOW_PAST_H                                                      # giờ đầu hiển thị
 shown = idx[s0:]
-hw, hw_t = hoian_window(sm.T * Affine.translation(sm.c0, sm.r0), (sm.vh, sm.vw))
-region_t = np.array(sm.T * Affine.translation(sm.c0, sm.r0) * Affine.scale(10))[:6]
+hw, hw_t = hoian_window(T * Affine.translation(c0, r0), (vh, vw))
+region_t = np.array(T * Affine.translation(c0, r0) * Affine.scale(10))[:6]
 summary = {"issue_time": t0.isoformat(), "model": "LSTM (production, /forecast-lstm)", "horizon_h": HORIZON_H, "scenarios": {}}
 
 for scen, (col, scen_label) in SCENARIOS.items():
@@ -182,30 +213,30 @@ for scen, (col, scen_label) in SCENARIOS.items():
     frames, hoian_w, region_w, dmax = [], [], [], None
     for j, t in enumerate(shown):
         i = s0 + j
-        row = np.array([levels[c][i] if c in levels else np.nan for c in sm.codes], float)
-        wse = sm.wse_field(row)
-        depth = sm.depth_of(wse, SHIFT)
-        if i >= i0:
+        row = np.array([levels[c][i] if c in levels else np.nan for c in grid.codes], float)
+        wse = grid.wse_field(row)
+        depth = grid.depth_of(wse, SHIFT)
+        if i >= i_now:
             dmax = depth if dmax is None else np.maximum(dmax, depth)
         fn = f"t{j:03d}.png"
-        sm.save_png(depth, flood_dir / fn)
+        save_png(depth, flood_dir / fn)
         frames.append({"t": j, "time": t.isoformat(), "file": fn, "lead_h": i - i0,
                        "area_km2": round(float((depth > WET_M).sum()) * 900 / 1e6, 1), "max_depth_m": round(float(depth.max()), 2),
                        "levels_m": {c: r1(levels[c][i]) for c in levels}})
         hoian_w.append((wse[hw] + SHIFT).astype(np.float32))
         region_w.append(block_mean(wse + SHIFT, 10))
-    sm.save_png(dmax, flood_dir / "max.png")
+    save_png(dmax, flood_dir / "max.png")
     fc_info = {"issue_time": t0.isoformat(), "issue_index": SHOW_PAST_H, "model": "LSTM", "scenario": scen,
                "scenario_label": scen_label, "horizon_h": HORIZON_H,
                # LSTM chạy từ giờ đo cuối của từng hồ → tầm còn lại sau t0 khác nhau giữa các hồ
                "model_horizon_h": max((m["model_hours_after_issue"] for m in lstm_meta.values()), default=0),
                "model_horizon_min_h": min((m["model_hours_after_issue"] for m in lstm_meta.values()), default=0),
                "lakes_with_lstm": sorted(lstm_meta), "lstm_runs": lstm_meta}
-    peaks = {c: r1(np.nanmax(levels[c][i0:])) for c in levels}
+    peaks = {c: r1(np.nanmax(levels[c][i_now:])) for c in levels}
     meta = {
         "event": f"forecast_{scen}",
         "method": "Dự báo: Q đến LSTM → Q xả giả định → diễn toán → mực nước trạm suy từ Q → HAND theo mực nước",
-        "bounds": sm.view_bounds, "frames": frames, "frame_every_h": 1, "forecast": fc_info,
+        "bounds": info["view_bounds"], "frames": frames, "frame_every_h": 1, "forecast": fc_info,
         "max": {"file": "max.png", "area_km2": round(float((dmax > WET_M).sum()) * 900 / 1e6, 1), "max_depth_m": round(float(dmax.max()), 2)},
         "station_peaks_m": peaks, "datum_shift_m": SHIFT,
         "assumptions": [f"Q đến: LSTM {scen_label}; sau tầm LSTM giữ bằng giờ cuối",
@@ -243,5 +274,8 @@ for scen, (col, scen_label) in SCENARIOS.items():
     print(f"{scen}: {m_shown} giờ ({SHOW_PAST_H} đã qua + {HORIZON_H} tới), LSTM {fc_info['model_horizon_min_h']}–{fc_info['model_horizon_h']} giờ sau phát báo, "
           f"ngập lớn nhất {meta['max']['area_km2']} km², đỉnh trạm {peaks}, {size:.1f} MB")
 
-(COMPUTE / "forecast_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-print("Ghi data/compute/forecast_latest.json")
+if SERVE:
+    (Path(SERVE) / "summary.json").write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
+else:
+    (COMPUTE / "forecast_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("Ghi data/compute/forecast_latest.json")

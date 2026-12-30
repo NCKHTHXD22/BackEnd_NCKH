@@ -3,7 +3,7 @@ import { FaSlidersH } from 'react-icons/fa';
 import { Panel } from '../../map2d/panels/ui';
 import { BASEMAPS } from '../map/viewer.js';
 
-function Choice({ title, name, value, options, onChange, hint }) {
+export function Choice({ title, name, value, options, onChange, hint }) {
   return (
     <fieldset className="border-b border-slate-200 px-3 py-3">
       <legend className="float-left mb-1.5 w-full text-[13px] font-semibold text-slate-900">{title}</legend>

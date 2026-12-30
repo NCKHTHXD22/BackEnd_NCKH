@@ -7,6 +7,7 @@ và 26_forecast_package.py (dự báo theo LSTM cho giờ hiện tại).
 """
 import json
 import pickle
+from functools import cache
 
 import numpy as np
 import pandas as pd
@@ -25,10 +26,15 @@ NAMES = {k: f"{k}_{EVENTS[k]['peak_st2'][:10].replace('-', '')}" for k in ("cali
 RATING = {c: v["rating_H=a+b*Q^c"] for c, v in
           json.loads((COMPUTE / "routing_check.json").read_text(encoding="utf-8"))["stations"].items()}
 SHIFT = json.loads((COMPUTE / "hand_stage_calibration.json").read_text(encoding="utf-8"))["value"]
-lv = pd.read_parquet(WORK / "station_levels_hourly.parquet")
-lv = lv[(lv.qc_flag == "ok") & lv.station_code.isin(STATIONS)]
 with open(WORK / "tide_sontra_coef.pkl", "rb") as f:
     TIDE = pickle.load(f)
+
+
+@cache
+def levels_table():
+    """Chuỗi mực nước giờ đã qua kiểm tra của các trạm. Chỉ đọc khi cần: dự báo hằng giờ không dùng tới."""
+    lv = pd.read_parquet(WORK / "station_levels_hourly.parquet")
+    return lv[(lv.qc_flag == "ok") & lv.station_code.isin(STATIONS)]
 
 
 def rating(q, a, b, c):
@@ -37,7 +43,7 @@ def rating(q, a, b, c):
 
 def observed(idx):
     """Mực nước giờ đo (QC đạt) của các trạm trên trục thời gian idx; thiếu = NaN (không nội suy)."""
-    cols = {}
+    cols, lv = {}, levels_table()
     for code in STATIONS:
         s = lv[lv.station_code == code].drop_duplicates("t_vn").set_index("t_vn").level_m.sort_index()
         cols[code] = s.reindex(idx)

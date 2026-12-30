@@ -22,13 +22,12 @@ Chạy: digital_twin/.venv/Scripts/python digital_twin/scripts/13_routing.py
 import json
 import math
 import re
-import subprocess
 from collections import defaultdict
 
 import numpy as np
 from scipy.signal import lfilter
 
-from config import ROOT
+from config import ROOT, lake_specs
 
 COMPUTE = ROOT / "data" / "compute"
 OUT = COMPUTE / "routing"
@@ -44,11 +43,7 @@ net = json.loads((COMPUTE / "network.json").read_text(encoding="utf-8"))
 nodes = {n["id"]: n for n in net["nodes"]}
 edges = [e for e in net["edges"] if e["source"] in ("d8", "declared")]
 
-specs_js = subprocess.run(   # thông số hồ theo QĐ 1865 (src/script/lakeSpecsData.js)
-    ["node", "--input-type=module", "-e",
-     "import('./src/script/lakeSpecsData.js').then(m => console.log(JSON.stringify(m.LAKE_SPECS)))"],
-    cwd=ROOT.parent, capture_output=True, text=True, check=True).stdout
-SPECS = {s["lake_id"]: s for s in json.loads(specs_js)}
+SPECS = {s["lake_id"]: s for s in lake_specs()}
 
 down = defaultdict(list)
 up = defaultdict(list)

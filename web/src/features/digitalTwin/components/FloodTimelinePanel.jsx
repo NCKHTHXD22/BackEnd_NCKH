@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPlay, FaPause, FaWater, FaCrosshairs } from 'react-icons/fa';
 import { PANEL, CloseButton } from './ui.jsx';
-import { isExpired } from '../data/issue.js';
+import { isExpired, issuedAt } from '../data/issue.js';
 
 const FLOW_NODES = [['ST-NONGSON', 'Nông Sơn'], ['ST-GIAOTHUY', 'Giao Thủy'], ['ST-THANHMY', 'Thành Mỹ'], ['J-VUGIA-END', 'cuối Vu Gia']];
 const LEVEL_STATIONS = [['NONGSON', 'Nông Sơn'], ['GIAOTHUY', 'Giao Thủy'], ['AINGHIA', 'Ái Nghĩa'], ['CAULAU', 'Câu Lâu']];
@@ -22,7 +22,7 @@ const frameAt = (frames, ts) => {
  *    bảng thông tin (SimulationHUD) đổi cùng lúc qua `onHour`.
  *  - Không có `sim` (kịch bản, đang tải): chạy theo khung ảnh như trước.
  *  `details` – màn hình hẹp: các thẻ số liệu của mô phỏng [[khóa, nhãn, nội dung]] nằm ngay trong thanh này.
- *  `request` ({ id }) – chuyển sang mục đó từ bên ngoài (nút "Dự báo 24 giờ" trên thanh công cụ). */
+ *  `request` ({ id }) – chuyển sang mục đó từ bên ngoài (bảng Kịch bản lũ). */
 export default function FloodTimelinePanel({ handle, onClose, onEvent, sim = null, onHour, request = null, compact = false, details = [], className = '' }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'vi-VN';
@@ -47,6 +47,14 @@ export default function FloodTimelinePanel({ handle, onClose, onEvent, sim = nul
     handle.setFrame(frameAt(meta.frames, sim.times[hour]));
     onHour?.(hour);
   }, [hour, useSim, meta]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Dự báo: mở ngay ở giờ hiện tại. Mô phỏng và ảnh ngập tải riêng, xong trước sau tùy lúc: chờ đủ cả hai của cùng một bản.
+  // Bản đã quá hạn thì giữ giá trị lớn nhất cả đợt.
+  useEffect(() => {
+    if (!sim?.forecast || sim.forecast.issue_time !== meta.forecast?.issue_time) return;
+    const now = Math.floor((Date.now() - issuedAt(sim.times[0]).getTime()) / 3600e3);
+    if (now >= 0 && now < sim.hours) setHour(now);
+  }, [sim, meta]);
 
   const stop = () => { clearInterval(timer.current); setPlaying(false); };
   const changeEvent = async id => {
@@ -107,7 +115,8 @@ export default function FloodTimelinePanel({ handle, onClose, onEvent, sim = nul
         <div className="flex items-center gap-1.5">
           <select value={eventId} onChange={e => changeEvent(e.target.value)} aria-label={t('digitalTwin.hand.event')}
             className="h-10 text-[13px] border border-slate-300 rounded-lg px-2 bg-white w-[15rem] min-w-0">
-            {GROUPS.filter(g => handle.events.some(e => (e.group ?? 'flow') === g)).map(g => (
+            {/* Dự báo phải qua bảng Kịch bản lũ để máy chủ tính cho giờ hiện tại, nên không để lẫn với trận lũ đã qua */}
+            {GROUPS.filter(g => (g === 'forecast') === (group === 'forecast') && handle.events.some(e => (e.group ?? 'flow') === g)).map(g => (
               <optgroup key={g} label={t(`digitalTwin.hand.groups.${g}`)}>
                 {handle.events.filter(e => (e.group ?? 'flow') === g).map(e => <option key={e.id} value={e.id}>{evName(e)}</option>)}
               </optgroup>

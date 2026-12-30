@@ -152,10 +152,10 @@ function centerHit(viewer) {
   return (ray && scene.globe.pick(ray, scene)) || viewer.camera.pickEllipsoid(center) || null;
 }
 
-/** Đổi hướng, độ nghiêng (độ) hoặc khoảng cách quanh điểm giữa màn hình; phần không nêu thì giữ nguyên. */
-export function orbit(viewer, { heading, pitch, zoom = 1 }) {
+/** Đổi hướng, độ nghiêng (độ) hoặc khoảng cách quanh điểm giữa màn hình; phần không nêu thì giữ nguyên. home: về đâu khi đang nhìn lên trời. */
+export function orbit(viewer, { heading, pitch, zoom = 1 }, home = flyHome) {
   const hit = centerHit(viewer);
-  if (!hit) { flyHome(viewer); return; }
+  if (!hit) { home(viewer); return; }
   const { camera } = viewer;
   const range = Math.max(200, Cesium.Cartesian3.distance(camera.positionWC, hit) * zoom);
   camera.flyToBoundingSphere(new Cesium.BoundingSphere(hit, 1), {

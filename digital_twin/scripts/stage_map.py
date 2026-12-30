@@ -11,12 +11,12 @@ import pandas as pd
 import rasterio
 import utide
 from affine import Affine
-from PIL import Image
 from rasterio.warp import transform as warp_xy
 from scipy import ndimage, sparse
 from scipy.sparse.csgraph import dijkstra
 
 from config import CRS_METRIC, OUT as WEB_OUT, ROOT, WORK
+from stage_grid import StageGrid, save_png  # noqa: F401 – 19, 22 lấy save_png từ đây
 
 COMPUTE = ROOT / "data" / "compute"
 NODES = {n["id"]: n for n in json.loads((COMPUTE / "network.json").read_text(encoding="utf-8"))["nodes"]}
@@ -29,8 +29,7 @@ STREAM_DEM_MAX = 24.0      # ô sông "vùng thấp" dùng làm đồ thị (nh�
 IDW_D0 = 500.0             # m – tránh trọng số vô hạn tại trạm
 SNAP_MAX_M = 1000.0        # bỏ điểm bắt vào mạng sông xa hơn
 GAP_H = 6                  # nội suy chỗ thiếu số liệu trạm ≤ 6 giờ
-FRAME_EVERY_H, OUT_SCALE = 3, 2
-PALETTE = [(0.0, (180, 220, 255)), (0.5, (110, 180, 245)), (1.0, (50, 130, 220)), (2.0, (25, 80, 190)), (4.0, (10, 40, 130))]
+FRAME_EVERY_H = 3
 
 g = np.load(WORK / "hand_grid.npz")
 dem, streams = g["dem"].astype(np.float64), g["streams"]
@@ -109,35 +108,5 @@ owner_v = sid[ni[sl], nj[sl]]                                   # ô sông gần
 floodable_v = valid_v & (dem_v < FLOOD_DEM_MAX)
 river_v = (streams[sl] > 0)
 
-
-def wse_field(h_row):
-    """Mặt nước (m, hệ cao độ trạm) trên khung nhìn cho một giờ."""
-    avail = np.isfinite(h_row)
-    num = h_row[avail] @ Wt[avail]
-    den = Wt[avail].sum(0)
-    ws = np.where(den > 0, num / np.where(den > 0, den, 1), np.nan)
-    f = np.where(floodable_v, ws[owner_v], np.nan)
-    m = np.isfinite(f)
-    a = ndimage.gaussian_filter(np.where(m, f, 0.0), SMOOTH)
-    b = ndimage.gaussian_filter(m.astype(float), SMOOTH)
-    return np.where(m & (b > 1e-3), a / np.maximum(b, 1e-3), np.nan)
-
-
-def depth_of(wse, shift):
-    d = np.where(np.isfinite(wse), wse + shift - dem_v, 0.0)
-    return np.where(river_v, 0.0, np.clip(d, 0, None))
-
-
-def colorize(depth):
-    rgba = np.zeros(depth.shape + (4,), np.uint8)
-    wet = depth > 0.05
-    for lim, col in PALETTE:
-        rgba[wet & (depth >= lim), :3] = col
-    rgba[wet, 3] = np.clip(120 + depth[wet] * 40, 120, 220).astype(np.uint8)
-    return rgba
-
-
-def save_png(depth, path):
-    d = depth[: depth.shape[0] // OUT_SCALE * OUT_SCALE, : depth.shape[1] // OUT_SCALE * OUT_SCALE]
-    d = d.reshape(d.shape[0] // OUT_SCALE, OUT_SCALE, d.shape[1] // OUT_SCALE, OUT_SCALE).mean(axis=(1, 3))
-    Image.fromarray(colorize(d), "RGBA").quantize(colors=24, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+grid = StageGrid(codes, Wt, dem_v, floodable_v, owner_v, river_v, SMOOTH)
+wse_field, depth_of = grid.wse_field, grid.depth_of

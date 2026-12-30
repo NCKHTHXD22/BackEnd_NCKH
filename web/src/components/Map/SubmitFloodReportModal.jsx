@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import { X, Image as ImageIcon, Loader2, Trash2, MapPin } from "lucide-react";
 import postsApi from "../../api/postsApi";
+import { AREAS, nearestArea } from "../../features/areas/registry";
 import {
   REPORT_TYPES,
   AREA_TYPES,
@@ -12,7 +13,6 @@ import {
   RANGE_TYPES,
 } from "../../utils/reportTypes";
 
-const DANANG_CENTER = { lat: 16.0544, lng: 108.2022 };
 const MAX_IMAGES = 5;
 // Tên field phải khớp HONEYPOT_FIELD ở backend (src/api/controller/floodpost.controller.js)
 const HONEYPOT_FIELD = "website";
@@ -45,7 +45,8 @@ function LocationPicker({ position, onPick }) {
   return position ? <Marker position={[position.lat, position.lng]} /> : null;
 }
 
-export default function SubmitFloodReportModal({ open, onClose, onSubmitted }) {
+/** area: khu vực đang xem, quyết định tỉnh ghi vào tin và vị trí ghim ban đầu. */
+export default function SubmitFloodReportModal({ open, onClose, onSubmitted, area = AREAS[0] }) {
   const { t } = useTranslation();
   const [reportType, setReportType] = useState("flood_point");
   const [form, setForm] = useState(initialForm);
@@ -92,7 +93,7 @@ export default function SubmitFloodReportModal({ open, onClose, onSubmitted }) {
   useEffect(() => {
     if (!open || !isPointType || position) return;
     if (!navigator.geolocation) {
-      setPosition(DANANG_CENTER);
+      setPosition(area.center);
       setLocationError(t('submitReport.locationErrorUnsupported'));
       return;
     }
@@ -104,7 +105,7 @@ export default function SubmitFloodReportModal({ open, onClose, onSubmitted }) {
         setLocating(false);
       },
       () => {
-        setPosition(DANANG_CENTER);
+        setPosition(area.center);
         setLocationError(t('submitReport.locationErrorDenied'));
         setLocating(false);
       },
@@ -163,7 +164,7 @@ export default function SubmitFloodReportModal({ open, onClose, onSubmitted }) {
       fd.append(
         "location",
         JSON.stringify({
-          province: "Đà Nẵng",
+          province: nearestArea(position).province,
           district: "",
           address: form.address,
           latitude: position.lat,
@@ -172,7 +173,7 @@ export default function SubmitFloodReportModal({ open, onClose, onSubmitted }) {
       );
     } else {
       // Loại theo cặp địa chỉ vẫn cần location.province/district cho schema — không cần toạ độ
-      fd.append("location", JSON.stringify({ province: "Đà Nẵng", district: "" }));
+      fd.append("location", JSON.stringify({ province: area.province, district: "" }));
       fd.append("fromAddress", form.fromAddress);
       fd.append("toAddress", form.toAddress);
     }
@@ -308,7 +309,7 @@ export default function SubmitFloodReportModal({ open, onClose, onSubmitted }) {
                     }`}
                   >
                     <MapContainer
-                      center={[position?.lat ?? DANANG_CENTER.lat, position?.lng ?? DANANG_CENTER.lng]}
+                      center={[position?.lat ?? area.center.lat, position?.lng ?? area.center.lng]}
                       zoom={15}
                       style={{ height: "100%", width: "100%" }}
                     >

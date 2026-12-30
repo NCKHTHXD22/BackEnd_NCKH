@@ -4,14 +4,13 @@
 Mặt nước mã hóa uint16 little-endian, khung × ny × nx: z = v/100 − 10 (m, cao độ DEM); 0 = không có số liệu.
 """
 import json
-import subprocess
 
 import numpy as np
 from affine import Affine
 from rasterio.warp import transform as warp_xy
 from shapely.geometry import LineString
 
-from config import CRS_METRIC, HOIAN_SIM_FRAME, OUT as WEB_OUT, ROOT, WORK
+from config import CRS_METRIC, HOIAN_SIM_FRAME, OUT as WEB_OUT, ROOT, WORK, lake_specs
 
 COMPUTE = ROOT / "data" / "compute"
 SIM = WEB_OUT / "sim"
@@ -26,11 +25,7 @@ _gj = json.loads((COMPUTE / "network.geojson").read_text(encoding="utf-8"))
 EDGES = [f for f in _gj["features"] if f["properties"]["kind"] == "edge"]
 _summary = json.loads((COMPUTE / "station_levels_summary.json").read_text(encoding="utf-8"))
 STATION_META = {s["station_code"]: s for s in _summary["stations"]}
-# thông số hồ từ nguồn duy nhất src/script/lakeSpecsData.js (như 13_routing.py)
-SPEC = {s["lake_id"]: s for s in json.loads(subprocess.run(
-    ["node", "--input-type=module", "-e",
-     "import('./src/script/lakeSpecsData.js').then(m => console.log(JSON.stringify(m.LAKE_SPECS)))"],
-    cwd=ROOT.parent, capture_output=True, text=True, check=True).stdout)}
+SPEC = {s["lake_id"]: s for s in lake_specs()}
 
 
 def geo_grid(west, north, east, south, step):
@@ -80,7 +75,7 @@ def encode_frames(wse, transform, g):
 
 
 def lake_entry(lid, q_in, q_out, h, rain, mode=None):
-    """Một hồ trong sim.json: vị trí theo mạng sông, mực nước đặc trưng theo QĐ 1865, chuỗi giờ."""
+    """Một hồ trong sim.json: vị trí theo mạng sông, mực nước đặc trưng theo Phụ lục I (lakeSpecsData.js – QĐ 2138), chuỗi giờ."""
     sp, node = SPEC.get(int(lid), {}), NODES.get(f"HO-{lid}")
     return {"id": int(lid), "name": sp.get("name", f"Hồ {lid}"),
             "lon": node and node["lon"], "lat": node and node["lat"],

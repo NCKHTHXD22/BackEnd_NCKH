@@ -606,11 +606,16 @@
       "hint": "These are computed results or past floods, not flooding right now. One scenario can be viewed at a time.",
       "open": "Open",
       "stop": "Turn off",
-      "issued": "Issued {{time}}.",
-      "expired": "The available run was issued at {{time}}. It is more than 24 hours old, so it is no longer a forecast for now.",
+      "ready": "This hour was computed at {{time}} and opens right away.",
+      "compute": "Press Open to compute it for the current hour, usually about {{count}} seconds. The result is reused until the hour ends.",
+      "running": "Computing for the current hour: {{count}} seconds so far, usually about {{total}}.",
+      "busy": "A run for this hour is in progress. Press Open to wait for it.",
+      "failed": "The forecast for this hour could not be computed. Try again in a few minutes.",
+      "wait": "Computing…",
+      "retry": "Try again",
       "expiredShort": "Expired.",
       "forecast": {
-        "name": "24-hour forecast",
+        "name": "12-hour forecast",
         "about": "From the reservoirs to the lowlands, based on inflow predicted by the LSTM model."
       },
       "replay": {
@@ -761,9 +766,9 @@
       "returnPeriod": "Câu Lâu: return period ≈ {{years}} years",
       "note_stage": "Water surface interpolated from hourly gauged levels at Nông Sơn, Giao Thủy, Ái Nghĩa, Câu Lâu, Hội An and Cẩm Lệ, minus the 30 m DEM (datum offset calibrated on VRain towers). Validation (Nov 2025): depth error −0.4 m. Ungauged areas (Túy Loan, Hòa Tiến), rain-driven urban flooding, dikes and culverts are not represented.",
       "note_scenario": "Scenario built from gauge peak levels (historical floods) or alarm levels, using the gauged-level method. Gauge peaks are not simultaneous, so this is a maximum envelope; return periods come from 19 years of data and are indicative only.",
-      "maxForecast": "Maximum over the next 24 h",
+      "maxForecast": "Maximum over the next 12 h",
       "issued": "Issued {{time}} · LSTM {{scenario}} · first {{min}}–{{max}} h from the model, then inflow held to +{{total}} h",
-      "note_forecast": "Forecast chain: reservoir inflow from LSTM → release by an assumed rule (keep the current release; reservoirs with a Z-V table release inflow once at normal water level; small reservoirs pass inflow) → Muskingum-Cunge routing → gauge levels from flow (not corrected to observations because KTTV gauges have no real-time hourly levels; at low water not below the usual low level) → interpolated water surface minus 30 m DEM. Rain: Open-Meteo. Snapshot taken when 26_forecast_package.py ran – rerun to update."
+      "note_forecast": "Forecast chain: reservoir inflow from LSTM → release by an assumed rule (keep the current release; reservoirs with a Z-V table release inflow once at normal water level; small reservoirs pass inflow) → Muskingum-Cunge routing → gauge levels from flow (not corrected to observations because KTTV gauges have no real-time hourly levels; at low water not below the usual low level) → interpolated water surface minus 30 m DEM. Rain: Open-Meteo. Computed once per hour, when someone opens it."
     },
     "flood": {
       "eyebrow": "Hoi An · Scenario",
@@ -889,7 +894,7 @@
         "cooperate": "Cooperate"
       },
       "methodNote": "Flood-map method and limitations",
-      "titleForecast": "Forecast for the next 24 hours",
+      "titleForecast": "Forecast for the next 12 hours",
       "fcNow": "Issue time",
       "fcPast": "{{h}} h ago",
       "fcLead": "Forecast +{{h}} h",
@@ -1730,6 +1735,135 @@
         "fromAddress": "from",
         "toAddress": "to"
       }
+    }
+  },
+  "areas": {
+    "choose": "Choose an area",
+    "label": "Current area:",
+    "home": "Show the whole area",
+    "search": "Search places, gauges",
+    "simNotice": "Trial simulation, no measured data yet",
+    "status": {
+      "live": "Live gauges and reservoirs",
+      "sim": "Simulated, waiting for data"
+    },
+    "vgtb": {
+      "name": "Vu Gia – Thu Bon",
+      "about": "Da Nang, Hoi An. Gauges, reservoirs, forecasts, alerts and the Hoi An 3D model."
+    },
+    "oloan": {
+      "name": "O Loan lagoon",
+      "about": "O Loan commune, Dak Lak. Map and 3D model built from open data, flooding by lagoon level."
+    },
+    "readiness": {
+      "title": "Data status",
+      "hint": "This area is a trial build. Anything still waiting for data shows no figures on the map.",
+      "open": "Available",
+      "sim": "Simulated",
+      "wait": "Waiting"
+    },
+    "level": {
+      "title": "Lagoon level against normal:",
+      "short": "Level shown",
+      "normal": "normal",
+      "summary": "{{km2}} km² flooded in O Loan commune, {{count}} buildings across the map area.",
+      "play": "Raise the water",
+      "pause": "Pause",
+      "reset": "Back to normal",
+      "more": "Show flood figures",
+      "less": "Collapse",
+      "area": "flooded across the map area",
+      "areaCommune": "flooded in O Loan commune",
+      "buildings": "buildings flooded, {{count}} in the commune",
+      "deep": "single-storey houses under more than 1 m",
+      "roads": "roads flooded",
+      "depth": "Flood depth",
+      "d0": "Under 0.5 m",
+      "d1": "0.5–1 m",
+      "d2": "1–2 m",
+      "d3": "Over 2 m",
+      "colours": "(blue: ground, warm: buildings)",
+      "about": "Method and limits"
+    },
+    "layers": {
+      "title": "Area layers",
+      "flood": "Simulated flooding",
+      "roads": "Roads, red when flooded",
+      "border": "Commune boundary",
+      "places": "Place names",
+      "stations": "Gauges not connected yet",
+      "posts": "Flood reports from residents"
+    },
+    "scene": {
+      "buildings": "Buildings",
+      "trees": "Trees (illustrative positions)",
+      "roads": "Roads, red when flooded",
+      "bridge": "An Hai bridge (sample BIM model)",
+      "border": "Commune boundary",
+      "places": "Place names",
+      "boats": "Boats (illustrative)"
+    },
+    "station": {
+      "rain": "Rain gauge",
+      "water": "Hydrological station",
+      "wait": "Not connected yet.",
+      "measures": "Measures {{list}}.",
+      "source": "Location from {{name}}."
+    },
+    "point": {
+      "title": "Selected point",
+      "water": "This is permanent water.",
+      "ground": "Above the lagoon",
+      "threshold": "Floods once the lagoon rises",
+      "depth": "Depth at the level shown",
+      "over": "over {{value}} m",
+      "note": "Simulated. The terrain can be off by more than 1 m."
+    },
+    "rail": {
+      "views": "Views",
+      "viewsTitle": "Go to a preset view",
+      "status": "Data",
+      "statusTitle": "Data status"
+    },
+    "views": {
+      "title": "Views"
+    },
+    "display": {
+      "detail": "Detailed",
+      "detailHint": "Esri imagery, needs internet.",
+      "hour": "Time of day",
+      "shadows": "Shadows (heavier)"
+    },
+    "building": {
+      "title": "Building {{no}}",
+      "commune": "Commune",
+      "footprint": "Footprint",
+      "height": "Height",
+      "source": "Height source",
+      "source0": "2023 satellite measurement",
+      "source1": "OpenStreetMap storey count",
+      "source2": "estimated from footprint",
+      "floors": "Estimated storeys",
+      "ground": "Ground above the lagoon",
+      "threshold": "Floods once the lagoon rises",
+      "depth": "Depth at the level shown",
+      "advice": {
+        "never": "Does not flood within this map's range of levels.",
+        "dry": "Not flooded at the level shown.",
+        "up": "Moving upstairs may be possible: the building is estimated at {{count}} storeys.",
+        "shallow": "Shallow flooding. Raise belongings and keep watching.",
+        "leave": "Move to higher ground.",
+        "model": "This is a model suggestion and does not replace official orders."
+      }
+    },
+    "bridgeNote": "Bridge position and length come from OpenStreetMap. Structural dimensions are assumed until the design files arrive.",
+    "loading": {
+      "terrain": "Building the terrain…",
+      "imagery": "Loading satellite imagery…",
+      "water": "Building the water surface…",
+      "buildings": "Loading buildings, trees and the bridge…",
+      "roads": "Drawing roads and boundaries…",
+      "done": "Done"
     }
   }
 }

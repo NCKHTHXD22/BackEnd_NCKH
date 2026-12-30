@@ -606,11 +606,16 @@
       "hint": "Đây là kết quả tính toán hoặc trận lũ đã qua, không phải tình hình ngập hiện tại. Mỗi lúc xem được một kịch bản.",
       "open": "Mở",
       "stop": "Tắt",
-      "issued": "Phát báo {{time}}.",
-      "expired": "Bản có sẵn phát báo lúc {{time}}, đã quá 24 giờ nên không còn là dự báo cho hiện tại.",
+      "ready": "Giờ này đã tính lúc {{time}}, mở được ngay.",
+      "compute": "Bấm Mở để tính theo giờ hiện tại, thường mất khoảng {{count}} giây. Kết quả dùng chung đến hết giờ này.",
+      "running": "Đang tính cho giờ hiện tại, đã {{count}} giây, thường mất khoảng {{total}} giây.",
+      "busy": "Đang có lượt tính cho giờ này. Bấm Mở để chờ xem.",
+      "failed": "Chưa tính được dự báo cho giờ này. Hãy thử lại sau ít phút.",
+      "wait": "Đang tính…",
+      "retry": "Thử lại",
       "expiredShort": "Đã hết hạn.",
       "forecast": {
-        "name": "Dự báo 24 giờ",
+        "name": "Dự báo 12 giờ",
         "about": "Diễn biến từ hồ xuống hạ du theo lưu lượng đến hồ do mô hình LSTM dự báo."
       },
       "replay": {
@@ -761,9 +766,9 @@
       "returnPeriod": "Câu Lâu: chu kỳ lặp lại ≈ {{years}} năm",
       "note_stage": "Mặt nước nội suy từ mực nước giờ đo tại Nông Sơn, Giao Thủy, Ái Nghĩa, Câu Lâu, Hội An, Cẩm Lệ, trừ DEM 30 m (lệch mặt chuẩn hiệu chỉnh bằng tháp VRain). Kiểm định trận 11/2025: sai số độ sâu −0,4 m. Chưa tính vùng không có trạm (Túy Loan, Hòa Tiến), ngập đô thị do mưa, đê và cống.",
       "note_scenario": "Kịch bản dựng từ mực nước đỉnh các trạm (lũ lịch sử) hoặc mức báo động – cùng phương pháp bản đồ theo mực nước trạm. Đỉnh các trạm không cùng lúc nên đây là bao ngập lớn nhất; chu kỳ lặp lại từ 19 năm số liệu, chỉ để tham khảo.",
-      "maxForecast": "Lớn nhất trong 24 giờ tới",
+      "maxForecast": "Lớn nhất trong 12 giờ tới",
       "issued": "Phát báo {{time}} · LSTM {{scenario}} · {{min}}–{{max}} giờ đầu theo mô hình, sau đó tới +{{total}} giờ giữ nguyên Q đến",
-      "note_forecast": "Chuỗi dự báo: Q đến các hồ theo LSTM → Q xả theo quy tắc giả định (giữ Q xả hiện tại; hồ có bảng Z-V chạm MNDBT thì xả bằng Q đến; hồ nhỏ xả bằng Q đến) → diễn toán Muskingum-Cunge → mực nước trạm suy từ Q (chưa hiệu chỉnh theo số đo vì chưa có mực nước giờ thời gian thực của trạm KTTV; khi nước thấp không dưới mức thấp thường gặp) → mặt nước nội suy trừ DEM 30 m. Mưa: Open-Meteo. Kết quả chụp lúc chạy 26_forecast_package.py – chạy lại để cập nhật."
+      "note_forecast": "Chuỗi dự báo: Q đến các hồ theo LSTM → Q xả theo quy tắc giả định (giữ Q xả hiện tại; hồ có bảng Z-V chạm MNDBT thì xả bằng Q đến; hồ nhỏ xả bằng Q đến) → diễn toán Muskingum-Cunge → mực nước trạm suy từ Q (chưa hiệu chỉnh theo số đo vì chưa có mực nước giờ thời gian thực của trạm KTTV; khi nước thấp không dưới mức thấp thường gặp) → mặt nước nội suy trừ DEM 30 m. Mưa: Open-Meteo. Kết quả tính một lần cho mỗi giờ, khi có người mở."
     },
     "flood": {
       "eyebrow": "Hội An · Kịch bản",
@@ -889,7 +894,7 @@
         "cooperate": "Phối hợp"
       },
       "methodNote": "Phương pháp và giới hạn của bản đồ ngập",
-      "titleForecast": "Dự báo diễn biến 24 giờ tới",
+      "titleForecast": "Dự báo diễn biến 12 giờ tới",
       "fcNow": "Lúc phát báo",
       "fcPast": "Đã qua {{h}} giờ",
       "fcLead": "Dự báo +{{h}} giờ",
@@ -1730,6 +1735,135 @@
         "fromAddress": "từ",
         "toAddress": "đến"
       }
+    }
+  },
+  "areas": {
+    "choose": "Chọn khu vực",
+    "label": "Khu vực đang xem:",
+    "home": "Xem trọn khu vực",
+    "search": "Tìm địa danh, trạm",
+    "simNotice": "Mô phỏng thử nghiệm, chưa có số liệu đo",
+    "status": {
+      "live": "Đang có số liệu trạm và hồ",
+      "sim": "Mô phỏng, chờ số liệu"
+    },
+    "vgtb": {
+      "name": "Vu Gia – Thu Bồn",
+      "about": "Đà Nẵng, Hội An. Trạm đo, hồ chứa, dự báo, cảnh báo và mô hình 3D Hội An."
+    },
+    "oloan": {
+      "name": "Đầm Ô Loan",
+      "about": "Xã Ô Loan, tỉnh Đắk Lắk. Bản đồ và mô hình 3D dựng từ dữ liệu mở, ngập theo mực nước đầm."
+    },
+    "readiness": {
+      "title": "Tình trạng dữ liệu",
+      "hint": "Khu vực này đang ở giai đoạn dựng thử. Phần nào chờ số liệu thì chưa hiện con số nào trên bản đồ.",
+      "open": "Đã có",
+      "sim": "Mô phỏng",
+      "wait": "Chờ số liệu"
+    },
+    "level": {
+      "title": "Mực nước đầm so với bình thường:",
+      "short": "Mực nước đang xem",
+      "normal": "bình thường",
+      "summary": "Ngập {{km2}} km² ở {{name}}, {{count}} công trình trong cả khung bản đồ.",
+      "play": "Chạy nước dâng",
+      "pause": "Dừng",
+      "reset": "Về bình thường",
+      "more": "Hiện số liệu ngập",
+      "less": "Thu gọn",
+      "area": "ngập trong cả khung bản đồ",
+      "areaCommune": "ngập ở {{name}}",
+      "buildings": "công trình ngập, {{count}} ở xã",
+      "deep": "nhà một tầng ngập trên 1 m",
+      "roads": "đường ngập",
+      "depth": "Độ sâu ngập",
+      "d0": "Dưới 0,5 m",
+      "d1": "0,5–1 m",
+      "d2": "1–2 m",
+      "d3": "Trên 2 m",
+      "colours": "(màu xanh: mặt đất, màu ấm: nhà)",
+      "about": "Cách tính và giới hạn"
+    },
+    "layers": {
+      "title": "Lớp của khu vực",
+      "flood": "Vùng ngập mô phỏng",
+      "roads": "Đường, tô đỏ khi ngập",
+      "border": "Ranh giới xã",
+      "places": "Địa danh",
+      "stations": "Trạm chưa nối số liệu",
+      "posts": "Tin ngập do người dân gửi"
+    },
+    "scene": {
+      "buildings": "Nhà và công trình",
+      "trees": "Cây (vị trí minh họa)",
+      "roads": "Đường, tô đỏ khi ngập",
+      "bridge": "Cầu An Hải (mô hình BIM mẫu)",
+      "border": "Ranh giới xã",
+      "places": "Địa danh",
+      "boats": "Thuyền (minh họa)"
+    },
+    "station": {
+      "rain": "Trạm mưa",
+      "water": "Trạm thủy văn",
+      "wait": "Chưa nối số liệu.",
+      "measures": "Trạm đo {{list}}.",
+      "source": "Vị trí theo {{name}}."
+    },
+    "point": {
+      "title": "Điểm vừa bấm",
+      "water": "Đây là mặt nước thường xuyên.",
+      "ground": "Cao hơn mặt đầm",
+      "threshold": "Bắt đầu ngập khi đầm lên",
+      "depth": "Độ sâu ở mức đang xem",
+      "over": "trên {{value}} m",
+      "note": "Kết quả mô phỏng. Địa hình có thể sai hơn 1 m."
+    },
+    "rail": {
+      "views": "Góc nhìn",
+      "viewsTitle": "Tới các góc nhìn có sẵn",
+      "status": "Dữ liệu",
+      "statusTitle": "Tình trạng dữ liệu"
+    },
+    "views": {
+      "title": "Góc nhìn"
+    },
+    "display": {
+      "detail": "Ảnh chi tiết",
+      "detailHint": "Ảnh Esri, cần mạng.",
+      "hour": "Giờ trong ngày",
+      "shadows": "Bóng đổ (nặng máy hơn)"
+    },
+    "building": {
+      "title": "Công trình số {{no}}",
+      "commune": "Xã",
+      "footprint": "Diện tích nền",
+      "height": "Chiều cao",
+      "source": "Nguồn chiều cao",
+      "source0": "đo từ ảnh vệ tinh 2023",
+      "source1": "theo số tầng trên OpenStreetMap",
+      "source2": "ước tính theo diện tích nền",
+      "floors": "Số tầng ước tính",
+      "ground": "Nền cao hơn mặt đầm",
+      "threshold": "Bắt đầu ngập khi đầm lên",
+      "depth": "Độ sâu ở mức đang xem",
+      "advice": {
+        "never": "Không ngập trong khoảng mực nước của bản đồ này.",
+        "dry": "Chưa ngập ở mức nước đang xem.",
+        "up": "Có thể sơ tán lên tầng trên, vì nhà ước tính có {{count}} tầng.",
+        "shallow": "Ngập nông. Kê cao đồ đạc và theo dõi tiếp.",
+        "leave": "Cần rời tới nơi cao hơn.",
+        "model": "Đây là gợi ý từ mô hình, không thay lệnh của chính quyền."
+      }
+    },
+    "bridgeNote": "Vị trí và chiều dài cầu lấy từ OpenStreetMap. Kích thước kết cấu là giả định, chờ hồ sơ thiết kế.",
+    "loading": {
+      "terrain": "Đang dựng địa hình…",
+      "imagery": "Đang tải ảnh vệ tinh…",
+      "water": "Đang dựng mặt nước…",
+      "buildings": "Đang tải nhà, cây và cầu…",
+      "roads": "Đang vẽ đường và ranh giới…",
+      "done": "Xong"
     }
   }
 }

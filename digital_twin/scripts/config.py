@@ -1,4 +1,7 @@
 """Cấu hình dùng chung cho các script xử lý dữ liệu bản đồ số Vu Gia – Thu Bồn."""
+import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -7,7 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8")  # console Windows mặc định cp1252
 ROOT = Path(__file__).resolve().parents[1]          # digital_twin/
 RAW = ROOT / "data" / "raw"                          # dữ liệu gốc tải về (không sửa)
 WORK = ROOT / "data" / "work"                        # dữ liệu trung gian
-OUT = ROOT.parent / "web" / "public" / "data" / "dt"  # dữ liệu lớp bản đồ: web/ và digital_twin/app dùng chung
+OUT = Path(os.environ.get("DT_OUT") or ROOT.parent / "web" / "public" / "data" / "dt")  # dữ liệu lớp bản đồ: web/ và digital_twin/app dùng chung
 
 # Khung bao lưu vực (WGS84), đã nới rộng để không hụt mép khi tách lưu vực
 BBOX = dict(west=107.0, south=14.7, east=108.6, north=16.3)
@@ -30,6 +33,18 @@ BRANCH_OF = {
 
 for p in (RAW, WORK, OUT):
     p.mkdir(parents=True, exist_ok=True)
+
+
+def lake_specs():
+    """Thông số hồ theo QĐ 2138, nguồn duy nhất src/script/lakeSpecsData.js; container dự báo không có node thì đọc bản
+    chép do 28_forecast_static.py ghi."""
+    try:
+        return json.loads(subprocess.run(
+            ["node", "--input-type=module", "-e",
+             "import('./src/script/lakeSpecsData.js').then(m => console.log(JSON.stringify(m.LAKE_SPECS)))"],
+            cwd=ROOT.parent, capture_output=True, encoding="utf-8", check=True).stdout)
+    except FileNotFoundError:
+        return json.loads((WORK / "lake_specs.json").read_text(encoding="utf-8"))
 
 
 # Khung mô phỏng mặt nước Hội An (lưới 1″ của flood_grid.json bản thí điểm 19/10/2026). Cố định ở đây vì 07_hoian.py

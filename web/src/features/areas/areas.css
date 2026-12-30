@@ -1,0 +1,9 @@
+/* Trạm chưa nối số liệu: viền đứt, nền xám, để không lẫn với trạm đang có số liệu */
+.area-station { display: block; width: 100%; height: 100%; background: #e2e8f0; border: 2px dashed #334155; box-shadow: 0 0 0 1.5px #fff, 0 2px 5px rgba(15, 23, 42, .45); }
+.area-station-rain { border-radius: 50%; }
+.area-station-water { border-radius: 5px; }
+
+/* Địa danh trên bản đồ 2D */
+.leaflet-tooltip.area-name { padding: 0; border: 0; background: none; box-shadow: none; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px #0b3547, 0 0 3px #0b3547, 0 0 4px #0b3547, 0 0 6px #0b3547; }
+.leaflet-tooltip.area-name-main { font-size: 13px; font-weight: 700; }
+.leaflet-tooltip.area-name-water { font-size: 14px; font-style: italic; color: #d8f3fa; }

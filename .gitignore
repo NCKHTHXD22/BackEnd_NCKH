@@ -42,3 +42,8 @@ LSTM_Py_Backend_v2/datasets_*/
 LSTM_Py_Backend_v2/station_attention_bundle.zip
 
 
+# Thư mục tạm lúc máy chủ tính dự báo ngập
+/data/flood-forecast/
+# Dữ liệu bản đồ các khu vực mô phỏng (Ô Loan 74 MB): đặt trên máy chủ, xem src/api/routes/areaData.routes.js
+/data/areas/
+web/public/data/areas/

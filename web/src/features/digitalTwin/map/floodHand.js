@@ -13,12 +13,12 @@ export async function loadFloodHand(viewer, def) {
     const ev = def.events.find(e => e.id === id) ?? { id };
     return `${slash(ev.url ?? def.url)}${ev.dir ?? ev.id}/`;
   };
-  let meta = null, rect = null, layer = null, eventId = null, token = 0;
+  let meta = null, rect = null, layer = null, base = null, token = 0;   // base: thư mục của mục đang mở, giữ nguyên dù danh mục trỏ sang bản dự báo mới
   let visible = Boolean(def.visible), opacity = 0.85;
 
   const show = async file => {
     const my = ++token;
-    const provider = await Cesium.SingleTileImageryProvider.fromUrl(`${pathOf(eventId)}${file}`, { rectangle: rect });
+    const provider = await Cesium.SingleTileImageryProvider.fromUrl(`${base}${file}`, { rectangle: rect });
     if (my !== token || viewer.isDestroyed()) return;          // đã chuyển khung khác trong lúc tải
     const next = viewer.imageryLayers.addImageryProvider(provider);
     next.alpha = opacity;
@@ -29,12 +29,13 @@ export async function loadFloodHand(viewer, def) {
   };
 
   const loadEvent = async id => {
-    eventId = id;
-    meta = await (await fetch(`${pathOf(id)}meta.json`)).json();
+    const dir = pathOf(id);
+    const next = await (await fetch(`${dir}meta.json`)).json();
+    base = dir; meta = next;
     const [w, s, e, n] = meta.bounds;
     rect = Cesium.Rectangle.fromDegrees(w, s, e, n);
     // tải sẵn ảnh vào bộ nhớ đệm trình duyệt để phát mượt
-    meta.frames.forEach(f => { const img = new Image(); img.src = `${pathOf(id)}${f.file}`; });
+    meta.frames.forEach(f => { const img = new Image(); img.src = `${dir}${f.file}`; });
     await show('max.png');
     return meta;
   };

@@ -548,16 +548,16 @@
           "dir": "forecast_p50",
           "url": "/data/dt/flood_forecast/",
           "group": "forecast",
-          "name": "24 giờ tới · LSTM kỳ vọng (P50)",
-          "name_en": "Next 24 h · LSTM expected (P50)"
+          "name": "12 giờ tới · LSTM kỳ vọng (P50)",
+          "name_en": "Next 12 h · LSTM expected (P50)"
         },
         {
           "id": "forecast_p90",
           "dir": "forecast_p90",
           "url": "/data/dt/flood_forecast/",
           "group": "forecast",
-          "name": "24 giờ tới · LSTM kịch bản cao (P90)",
-          "name_en": "Next 24 h · LSTM high scenario (P90)"
+          "name": "12 giờ tới · LSTM kịch bản cao (P90)",
+          "name_en": "Next 12 h · LSTM high scenario (P90)"
         }
       ],
       "purpose": "illustrative",

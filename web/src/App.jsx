@@ -36,10 +36,10 @@ import Users from "./page/admin/Users";
 import Admins from "./page/admin/Admins";
 import AuditLog from "./page/admin/AuditLog";
 import ReportsPublic from "./page/Home/Reports";
-import HomePage from "./page/Home/HomePage";
+import AreaHome from "./features/areas/AreaHome";
 
 // Bản đồ số 3D (CesiumJS ~4 MB) – tải lười để không làm chậm trang bản đồ 2D
-const DigitalTwinPage = lazy(() => import("./features/digitalTwin/DigitalTwinPage"));
+const DigitalTwinPage = lazy(() => import("./features/areas/AreaTwinPage"));
 const PageLoading = () => (
   <div className="min-h-screen flex items-center justify-center text-slate-500 text-sm animate-pulse-soft">…</div>
 );
@@ -63,7 +63,7 @@ function App() {
             {/* /admin/forgot-password ẩn tạm — chưa có dịch vụ email để reset mật khẩu thật */}
 
             {/* Public routes — bản đồ tại root */}
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<AreaHome />} />
             <Route path="/reports" element={<ReportsPublic />} />
             <Route path="/ban-do-so" element={<Suspense fallback={<PageLoading />}><DigitalTwinPage /></Suspense>} />
             <Route path="/digital-twin" element={<Navigate to="/ban-do-so" replace />} />

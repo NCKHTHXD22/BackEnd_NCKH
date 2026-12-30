@@ -4,6 +4,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getAdminToken, removeAdminToken } from '../services/auth';
 import PlaceSearch from './Map/PlaceSearch';
+import AreaSwitcher from '../features/areas/components/AreaSwitcher';
+import { areaUrl } from '../features/areas/registry';
+import useArea from '../features/areas/useArea';
 import logoImg from '../assets/images/Logo_V1_transparent.png';
 
 const FONT = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
@@ -34,12 +37,13 @@ function LangToggle() {
 function MapModeToggle({ className = '' }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const area = useArea();
     const is3d = useLocation().pathname.startsWith('/ban-do-so');
     const item = active => `flex h-[26px] items-center whitespace-nowrap px-2.5 rounded-full transition-all duration-200 ${active ? 'bg-white text-blue-700' : 'text-white hover:bg-white/15'}`;
     return (
         <div className={`shrink-0 items-center gap-0.5 bg-white/10 border border-white/30 p-0.5 rounded-full text-xs font-bold ${className}`}>
-            <button className={item(!is3d)} onClick={() => is3d && navigate('/')}>{t('navbar.map2d')}</button>
-            <button className={item(is3d)} onClick={() => !is3d && navigate('/ban-do-so')}>{t('navbar.map3d')}</button>
+            <button className={item(!is3d)} onClick={() => is3d && navigate(areaUrl('/', area.id))}>{t('navbar.map2d')}</button>
+            <button className={item(is3d)} onClick={() => !is3d && navigate(areaUrl('/ban-do-so', area.id))}>{t('navbar.map3d')}</button>
         </div>
     );
 }
@@ -50,6 +54,7 @@ export default function NavbarPublic({ onPlace }) {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navigate = useNavigate();
     const { t, i18n } = useTranslation();
+    const area = useArea();
 
     const isLoggedIn = !!getAdminToken();
 
@@ -71,15 +76,17 @@ export default function NavbarPublic({ onPlace }) {
             {/* Ảnh logo có lề trong suốt hai bên: cắt vuông ở giữa để biểu trưng lấp đầy ô 48 px */}
             <div className="relative flex items-center gap-3 min-w-0">
                 <img src={logoImg} alt="DSS Logo" className="h-12 w-12 shrink-0 object-cover" />
-                <div className="flex flex-col min-w-0 md:max-lg:sr-only">
+                <div className="flex flex-col min-w-0 max-xl:sr-only">
                     <h1 className="text-xs sm:text-sm font-bold m-0 leading-tight truncate">{t('navbar.title')}</h1>
                     <p className="hidden sm:block text-xs text-blue-100 m-0 truncate">{t('navbar.subtitle')}</p>
                 </div>
             </div>
 
+            <AreaSwitcher className="mr-auto md:mr-0 md:shrink-0" />
+
             {/* Center: Search Bar */}
             <div className="relative hidden md:flex flex-1 max-w-md">
-                <PlaceSearch onPick={onPlace} />
+                <PlaceSearch key={area.id} area={area} onPick={onPlace} />
             </div>
 
             {/* Right: Actions */}
@@ -165,7 +172,7 @@ export default function NavbarPublic({ onPlace }) {
             {/* Mobile Menu Dropdown */}
             {isMobileMenuOpen && (
                 <div className="absolute top-full left-0 w-full border-t border-white/15 md:hidden p-4 flex flex-col gap-4 shadow-xl z-[1500] bg-[linear-gradient(120deg,#1D4ED8,#2563EB_60%,#0EA5E9)] max-h-[calc(100vh-4rem)] overflow-y-auto">
-                    <PlaceSearch onPick={place => { setIsMobileMenuOpen(false); onPlace(place); }} />
+                    <PlaceSearch key={area.id} area={area} onPick={place => { setIsMobileMenuOpen(false); onPlace(place); }} />
 
                     <MapModeToggle className="flex w-fit" />
 

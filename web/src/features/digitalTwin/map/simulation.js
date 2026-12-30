@@ -9,7 +9,7 @@ import { ALARM_COLORS, inkOn } from '../../../utils/hydroStatus';
 //   Hội An        mặt nước 3D đặt ĐÚNG cao độ (địa hình tự che phần cao hơn mặt nước → nhà bị nước ngập chân),
 //                 nhà/đường tô theo độ sâu tại chỗ
 // Dữ liệu: /data/dt/sim/<trận>/ do digital_twin/scripts/23_sim_package.py tạo (số liệu đo xem lại) hoặc
-// /data/dt/sim/forecast_<p50|p90>/ do 26_forecast_package.py tạo (dự báo 24 giờ tới theo LSTM, có mục `forecast`).
+// /data/dt/sim/forecast_<p50|p90>/ do 26_forecast_package.py tạo (dự báo 12 giờ tới theo LSTM, có mục `forecast`).
 
 export const MODE_COLOR = {
   cut: '#dc2626', maintain: '#f59e0b', lower: '#2563eb', lower_to_pre_flood: '#2563eb', safety: '#7c3aed',

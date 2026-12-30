@@ -19,6 +19,8 @@ import rainLake_QLake from "./api/routes/rainLakeQLake.routes.js";
 import forecastLstmRoutes from "./api/routes/forecastLstm.routes.js";
 import forecastRfRoutes from "../ForecastRF/forecastRf.routes.js";
 import forecastXgbRoutes from "../XGBoots/forecastXgb.routes.js";
+import floodForecastRoutes from "./api/routes/floodForecast.routes.js";
+import areaDataRoutes from "./api/routes/areaData.routes.js";
 
 // Backend Integration Routes
 import userRoutes from "./api/routes/user.routes.js";
@@ -109,6 +111,8 @@ app.use("/api/reservoir-alerts", reservoirAlertRoutes);
 app.use("/api/forecast-lstm", forecastLstmRoutes);
 app.use("/api/forecast-rf", forecastRfRoutes);
 app.use("/api/forecast-xgb", forecastXgbRoutes);
+app.use("/api/flood-forecast", floodForecastRoutes);
+app.use("/api/area-data", areaDataRoutes);
 app.use("/api/weather", weatherProxyRoutes);
 app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/hec", hecPublicRoutes);
